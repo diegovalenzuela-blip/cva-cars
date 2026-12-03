@@ -7,6 +7,7 @@ import { wa } from "@/lib/datos";
 import { imgSrc, imgSrcSet } from "@/lib/img";
 import { JsonLd, autoJson } from "@/lib/seo";
 import Galeria from "./Galeria";
+import "@/components/cta-consigna.css";
 import CompartirAuto from "@/components/CompartirAuto";
 
 export const revalidate = 60;
@@ -170,6 +171,15 @@ export default async function Detalle({ params }: Props) {
           </Link>
         </section>
       )}
+
+      {/* Quien mira un auto en venta suele tener otro que vender. */}
+      <aside className="cta-consigna">
+        <div>
+          <strong>¿Tienes un auto para vender?</strong>
+          <span>Lo publicamos, atendemos a los interesados y coordinamos las visitas.</span>
+        </div>
+        <Link className="btn" href="/consignacion">Conocer la consignación</Link>
+      </aside>
 
       {/* Barra fija en el celular: el precio y WhatsApp siempre a mano mientras se baja. */}
       <div className="det-barra">

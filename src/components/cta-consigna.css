@@ -1,0 +1,7 @@
+/* Aviso de consignación en la ficha y el catálogo */
+.cta-consigna { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: 36px 0 8px; padding: 20px 22px; background: var(--panel); border: 1px solid var(--bronce); border-left: 4px solid var(--rojo); }
+.cta-consigna > div { display: grid; gap: 3px; min-width: 0; }
+.cta-consigna strong { font: 700 1.35rem var(--f-titulo), sans-serif; text-transform: uppercase; }
+.cta-consigna span { color: #c9bb88; }
+.cta-consigna .btn { white-space: nowrap; }
+@media (max-width: 760px) { .cta-consigna { padding: 16px; } .cta-consigna .btn { width: 100%; text-align: center; } }

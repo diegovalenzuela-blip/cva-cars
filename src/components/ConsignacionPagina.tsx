@@ -52,6 +52,31 @@ const BENEFICIOS = [
   "Te mantenemos informado del proceso",
 ];
 
+// Solo respuestas que ya afirma esta página. Lo que depende de cada caso (comisión,
+// plazos) se resuelve por WhatsApp: no se publica ninguna cifra inventada.
+const PREGUNTAS: { p: string; r: string }[] = [
+  {
+    p: "¿Cuánto cuesta dejar mi auto en consignación?",
+    r: "No necesitas hacer un pago inicial por el servicio, según las condiciones de consignación vigentes. La comisión y las condiciones dependen de cada caso: escríbenos por WhatsApp y te las explicamos antes de decidir.",
+  },
+  {
+    p: "¿Sigo siendo el dueño de mi vehículo?",
+    r: "Sí. Mantienes la propiedad de tu vehículo hasta concretar la venta.",
+  },
+  {
+    p: "¿Qué hacen ustedes por mi auto?",
+    r: "Lo evaluamos, creamos las fotos y publicaciones para promocionarlo, atendemos las consultas de los interesados, coordinamos las visitas y te mantenemos informado de cada paso.",
+  },
+  {
+    p: "¿Tengo que atender a los compradores?",
+    r: "No. Nosotros gestionamos las consultas, coordinamos las visitas y negociamos con los interesados.",
+  },
+  {
+    p: "¿Cómo empiezo?",
+    r: "Completa la solicitud de evaluación más abajo con los datos de tu vehículo. Te escribimos por WhatsApp y coordinamos una visita.",
+  },
+];
+
 export default function ConsignacionPagina({ fotos }: { fotos: FotoFondo[] }) {
   return (
     <main className="csg cs">
@@ -102,6 +127,26 @@ export default function ConsignacionPagina({ fotos }: { fotos: FotoFondo[] }) {
           <ul className="cs-lista">
             {BENEFICIOS.map((b) => <li key={b}>{b}</li>)}
           </ul>
+        </div>
+      </section>
+
+      <section className="cs-faq" aria-labelledby="faq-titulo">
+        <div className="wrap">
+          <Aparece><h2 id="faq-titulo">Preguntas frecuentes</h2></Aparece>
+          <div className="cs-faq-lista">
+            {PREGUNTAS.map((q) => (
+              <details key={q.p}>
+                <summary>{q.p}</summary>
+                <p>{q.r}</p>
+              </details>
+            ))}
+          </div>
+          <p className="cs-faq-mas">
+            ¿Tienes otra duda?{" "}
+            <a href={wa("Hola, tengo una consulta sobre la consignación de mi auto.")} target="_blank" rel="noopener noreferrer">
+              Escríbenos por WhatsApp
+            </a>
+          </p>
         </div>
       </section>
 
