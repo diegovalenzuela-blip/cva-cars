@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import "@/components/cta-consigna.css";
 import Aparece from "@/components/Aparece";
 import CompartirAuto from "@/components/CompartirAuto";
 import { useEffect, useMemo, useState } from "react";
@@ -332,6 +333,15 @@ export default function CatalogoCliente({
       </div>
       {!cargando && autos.length > 0 && lista.length === 0 && (
         <p className="sub">No encontramos autos con esos filtros. Prueba ampliando el rango de precio o la ubicación.</p>
+      )}
+      {!cargando && autos.length > 0 && (
+        <aside className="cta-consigna">
+          <div>
+            <strong>¿Tienes un auto para vender?</strong>
+            <span>Lo publicamos, atendemos a los interesados y coordinamos las visitas.</span>
+          </div>
+          <Link className="btn fill" href="/consignacion">Conocer la consignación</Link>
+        </aside>
       )}
       </div>
     </main>
