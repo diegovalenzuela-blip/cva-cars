@@ -11,10 +11,10 @@
 .vta-pasos span { color: #e8dba5; font-size: .95rem; }
 .vta-form { background: var(--panel); border: 1px solid var(--bronce); border-top: 3px solid var(--rojo); padding: 24px; display: grid; gap: 14px; align-content: start; }
 .vta-form h3 { font-size: 1.5rem; }
-.vta-form input { transition: border-color .2s ease, box-shadow .2s ease; }
+.vta-form input { transition: border-color .2s var(--ease-out), box-shadow .2s var(--ease-out); }
 .vta-form input:focus { border-color: var(--rojo); box-shadow: 0 0 0 3px rgba(200, 55, 45, .3); }
 .vta-link { color: var(--crema); text-decoration: underline; text-underline-offset: 4px; }
-.vta-link:hover { color: var(--rojo); }
+@media (hover: hover) and (pointer: fine) { .vta-link:hover { color: var(--rojo); } }
 
 /* Formulario corto de evaluación dentro de "Vende tu auto" */
 .vta-form .ev-compacto { gap: 12px; }
@@ -49,9 +49,9 @@
 .don-redes a {
   padding: 8px 16px; border: 1px solid var(--bronce); color: var(--crema); text-decoration: none;
   font: 700 .85rem var(--f-titulo), sans-serif; text-transform: uppercase; letter-spacing: .05em;
-  transition: border-color .2s ease, background .2s ease;
+  transition: border-color .2s var(--ease-out), background .2s var(--ease-out);
 }
-.don-redes a:hover { border-color: var(--rojo); background: rgba(200, 55, 45, .2); }
+@media (hover: hover) and (pointer: fine) { .don-redes a:hover { border-color: var(--rojo); background: rgba(200, 55, 45, .2); } }
 
 @media (max-width: 860px) {
   .vta-grid { grid-template-columns: 1fr; }
@@ -64,7 +64,7 @@
 
 /* ===== Movimiento (se apaga con "Reducir movimiento") ===== */
 @media (prefers-reduced-motion: no-preference) {
-  .vta .rvx, .don .rvx { opacity: 0; transform: translateY(16px); transition: opacity .45s ease, transform .45s cubic-bezier(.2, .7, .2, 1); }
+  .vta .rvx, .don .rvx { opacity: 0; transform: translateY(16px); transition: opacity .45s var(--ease-out), transform .45s cubic-bezier(.2, .7, .2, 1); }
   .vta.in .rvx, .don.in .rvx { opacity: 1; transform: none; }
 
   @keyframes vtaZoom { from { transform: scale(1); } to { transform: scale(1.1); } }
@@ -72,8 +72,8 @@
 
   .vta-visual img { animation: vtaZoom 16s ease-in-out infinite alternate; }
   .vta-badge { animation: vtaFlota 3.5s ease-in-out infinite; }
-  .vta-pasos li { transition: transform .25s ease; }
-  .vta-pasos li:hover { transform: translateX(6px); }
+  .vta-pasos li { transition: transform .25s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .vta-pasos li:hover { transform: translateX(6px); } }
 }
 
 /* ===== Fondos dinámicos de Vende tu auto y Quiénes somos ===== */

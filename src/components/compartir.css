@@ -7,7 +7,8 @@
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; padding: 0;
   background: rgba(0, 0, 0, .72); border: 1px solid rgba(240, 230, 200, .45); color: var(--crema); cursor: pointer;
 }
-.cmp-icono:hover, .cmp-icono[aria-expanded="true"] { background: #000; border-color: var(--crema); }
+.cmp-icono[aria-expanded="true"] { background: #000; border-color: var(--crema); }
+@media (hover: hover) and (pointer: fine) { .cmp-icono:hover { background: #000; border-color: var(--crema); } }
 
 /* En la ficha: botón con texto junto a WhatsApp. */
 .cmp-en-ficha { flex: 1 1 160px; }
@@ -24,7 +25,8 @@
   text-decoration: none; cursor: pointer;
 }
 .cmp-menu > :last-child { border-bottom: 0; }
-.cmp-menu a:hover, .cmp-menu button:hover, .cmp-menu a:focus-visible, .cmp-menu button:focus-visible { background: rgba(255, 255, 255, .06); }
+.cmp-menu a:focus-visible, .cmp-menu button:focus-visible { background: rgba(255, 255, 255, .06); }
+@media (hover: hover) and (pointer: fine) { .cmp-menu a:hover, .cmp-menu button:hover { background: rgba(255, 255, 255, .06); } }
 
 .cmp-aviso:empty { display: none; }
 .cmp-aviso {
@@ -41,3 +43,11 @@
 /* En línea (junto al precio de la tarjeta grande): el menú se alinea a la derecha. */
 .cmp-en-linea { position: relative; flex: none; }
 .cmp-en-linea .cmp-menu, .cmp-en-linea .cmp-aviso { left: auto; right: 0; }
+
+/* Entrada del menú y del aviso: aparecen desde el botón, no de golpe. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes cmpEntra { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+  .cmp-menu, .cmp-aviso { animation: cmpEntra 150ms var(--ease-out); transform-origin: top left; }
+  .cmp-en-linea .cmp-menu, .cmp-en-linea .cmp-aviso { transform-origin: top right; }
+  .vit-estrella .cmp-menu, .vit-estrella .cmp-aviso { transform-origin: bottom right; }
+}
