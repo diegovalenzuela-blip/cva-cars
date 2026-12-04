@@ -577,6 +577,42 @@ export default function Admin() {
     setGuardando(false);
   }
 
+  // Bajar el precio: el precio de hoy pasa a ser el "anterior" (tachado) y el auto queda en oferta.
+  const [bajando, setBajando] = useState<{ id: string; valor: string } | null>(null);
+
+  async function bajarPrecio(a: Auto, nuevo: number) {
+    const antes = a.precio_antes && a.precio_antes > a.precio ? a.precio_antes : a.precio;
+    if (!(nuevo > 0) || nuevo >= antes) {
+      avisar("El precio nuevo debe ser menor que $" + antes.toLocaleString("es-CL") + ".", true);
+      return;
+    }
+    const { error } = await supabase
+      .from("autos")
+      .update({ precio: nuevo, precio_antes: antes })
+      .eq("id", a.id)
+      .eq("automotora_id", automotoraId!);
+    if (error) avisar("Error: " + error.message, true);
+    else {
+      setBajando(null);
+      avisar(a.marca + " " + a.modelo + " en oferta: " + plata(nuevo) + " (antes " + plata(antes) + ").");
+      await cargar();
+    }
+  }
+
+  async function quitarOferta(a: Auto) {
+    if (!confirm("¿Quitar la oferta de " + a.marca + " " + a.modelo + "? Queda con su precio actual (" + plata(a.precio) + ").")) return;
+    const { error } = await supabase
+      .from("autos")
+      .update({ precio_antes: null })
+      .eq("id", a.id)
+      .eq("automotora_id", automotoraId!);
+    if (error) avisar("Error: " + error.message, true);
+    else {
+      avisar(a.marca + " " + a.modelo + ": oferta quitada.");
+      await cargar();
+    }
+  }
+
   async function cambiarEstado(a: Auto, estado: string) {
     const datos = {
       estado,
@@ -752,6 +788,11 @@ export default function Admin() {
     if (orden === "anio_desc") return [...lista].sort((a, b) => b.anio - a.anio);
     return lista;
   }, [autos, busqueda, filtroEstado, orden, catalogoVista, pestana, clasificaciones, filtroClasificacion]);
+
+  // Autos que hoy se ven en la página con precio rebajado (para enviarlos a los suscritos).
+  const ofertasActivas = autos
+    .filter((a) => visiblePublico(a) && a.precio_antes != null && a.precio_antes > a.precio)
+    .map((a) => ({ codigo: a.codigo, nombre: a.marca + " " + a.modelo + " " + a.anio, precio: a.precio, antes: a.precio_antes! }));
 
   if (!listo) return null;
 
@@ -955,6 +996,10 @@ export default function Admin() {
                   </label>
                   <div className="ap-botones">
                     <button type="button" className="ap-b principal" onClick={() => editar(a)}>Editar</button>
+                    <button type="button" className="ap-b" onClick={() => setBajando({ id: a.id, valor: "" })}>Bajar precio</button>
+                    {a.precio_antes != null && a.precio_antes > a.precio && (
+                      <button type="button" className="ap-b" onClick={() => quitarOferta(a)}>Quitar oferta</button>
+                    )}
                     <button type="button" className="ap-b" onClick={() => cambiarPublicado(a)}>
                       {a.publicado ? "Pasar a borrador" : "Publicar"}
                     </button>
@@ -983,6 +1028,29 @@ export default function Admin() {
                     )}
                     <button type="button" className="ap-b peligro" onClick={() => borrar(a)}>Borrar</button>
                   </div>
+                  {bajando?.id === a.id && (
+                    <form
+                      className="ap-bajar"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        bajarPrecio(a, Number(bajando.valor));
+                      }}
+                    >
+                      <label>
+                        Precio nuevo (hoy {plata(a.precio)})
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          autoFocus
+                          value={bajando.valor}
+                          onChange={(e) => setBajando({ id: a.id, valor: e.target.value })}
+                          placeholder="Ej: 9990000"
+                        />
+                      </label>
+                      <button type="submit" className="ap-b principal">Poner en oferta</button>
+                      <button type="button" className="ap-b" onClick={() => setBajando(null)}>Cancelar</button>
+                    </form>
+                  )}
                 </div>
               </article>
             ))}
@@ -1127,6 +1195,14 @@ export default function Admin() {
                 <input type="number" inputMode="numeric" value={form.precio} onChange={campo("precio")} placeholder="12990000" />
                 {Number(form.precio) > 0 && <small className="ap-precio">{plata(Number(form.precio))}</small>}
               </label>
+              {editId && !form.precio_antes.trim() && (() => {
+                const guardado = autos.find((x) => x.id === editId)?.precio ?? 0;
+                return Number(form.precio) > 0 && Number(form.precio) < guardado ? (
+                  <button type="button" className="ap-b principal ap-sugerir" onClick={() => setForm({ ...form, precio_antes: String(guardado) })}>
+                    Bajaste el precio: marcar como oferta (antes {plata(guardado)})
+                  </button>
+                ) : null;
+              })()}
               <label>
                 Precio anterior (solo si está en oferta)
                 <input type="number" inputMode="numeric" value={form.precio_antes} onChange={campo("precio_antes")} placeholder="Vacío = sin oferta" />
@@ -1356,7 +1432,7 @@ export default function Admin() {
         </section>
       )}
 
-      {pestana === "suscriptores" && <Suscriptores avisar={avisar} onTotal={setTotalSuscriptores} />}
+      {pestana === "suscriptores" && <Suscriptores avisar={avisar} onTotal={setTotalSuscriptores} ofertas={ofertasActivas} />}
 
       {aviso && (
         <div className={"ap-aviso" + (aviso.error ? " error" : "")} role="status" aria-live="polite">

@@ -10,3 +10,4 @@
 .of-banda { margin: 0 0 14px; padding: 10px 14px; border-left: 4px solid #b3261e; background: rgba(179, 38, 30, .14); color: var(--crema); font-size: .95rem; }
 .of-banda b { color: #fff; }
 .of-enlace { display: inline-block; margin: 6px 0 0; font-weight: 700; color: var(--crema); text-decoration: underline; text-underline-offset: 3px; }
+.of-antes-por { display: block; font-size: .6em; font-weight: 600; opacity: .7; text-decoration: line-through; }

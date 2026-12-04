@@ -127,6 +127,8 @@ export default function CatalogoCliente({
             .toLowerCase()
             .includes(t))
     );
+    // Por defecto, los autos con precio rebajado van primero (el orden entre ellos se mantiene).
+    if (orden === "recientes") r = [...r].sort((a, b) => Number(enOferta(b)) - Number(enOferta(a)));
     if (orden === "precio_asc") r = [...r].sort((a, b) => a.precio - b.precio);
     if (orden === "precio_desc") r = [...r].sort((a, b) => b.precio - a.precio);
     if (orden === "anio_desc") r = [...r].sort((a, b) => b.anio - a.anio);

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { enOferta, porcentajeOferta } from "@/lib/oferta";
 import Portada from "@/components/Portada";
 import VideosDestacados from "@/components/VideosDestacados";
 import Vitrina from "@/components/Vitrina";
@@ -65,9 +66,12 @@ export default async function Home() {
           .filter(Boolean)
           .join(" · "),
         precio: reciente.precio,
+        precioAntes: enOferta(reciente) ? reciente.precio_antes : null,
         foto: reciente.fotos[0],
         reservado: reciente.estado === "reservado",
-        etiqueta: elegido || reciente === estrella ? "Recomendado" : "Recién publicado",
+        etiqueta: enOferta(reciente)
+          ? "En oferta −" + porcentajeOferta(reciente) + "%"
+          : elegido || reciente === estrella ? "Recomendado" : "Recién publicado",
       }
     : null;
 
