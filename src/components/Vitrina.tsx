@@ -7,6 +7,7 @@ import { imgSrc, imgSrcSet } from "@/lib/img";
 import Aparece from "./Aparece";
 import CompartirAuto from "./CompartirAuto";
 import PrecioOferta, { CintaOferta } from "./PrecioOferta";
+import { enOferta, porcentajeOferta } from "@/lib/oferta";
 
 export type AutoVitrina = {
   id: string;
@@ -87,7 +88,9 @@ export default function Vitrina({
                   <div className="foto">Foto próximamente</div>
                 )}
                 <span className="vit-cinta">
-                  {estrella.destacado ? "★ Destacado" : "Recién llegado"}
+                  {enOferta(estrella)
+                    ? "En oferta −" + porcentajeOferta(estrella) + "%"
+                    : estrella.destacado ? "★ Destacado" : "Recién llegado"}
                 </span>
                 <span className="vit-brillo" aria-hidden="true" />
               </Link>

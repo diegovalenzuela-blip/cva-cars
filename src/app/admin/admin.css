@@ -204,3 +204,13 @@
 /* Borrador sin guardar */
 .ap-borrador { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; padding: 12px 14px; border-left: 4px solid var(--bronce, #8b5a2b); background: rgba(255, 255, 255, .05); }
 .ap-borrador span { flex: 1 1 220px; }
+
+/* Bajar precio / oferta rápida */
+.ap-bajar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 10px; padding: 10px; border-left: 4px solid #b3261e; background: rgba(179, 38, 30, .12); }
+.ap-bajar label { flex: 1 1 200px; display: grid; gap: 4px; font-size: .85rem; }
+.ap-sugerir { grid-column: 1 / -1; justify-self: start; }
+
+/* Enviar ofertas a suscritos */
+.ap-ofertas-envio { margin: 0 0 18px; padding: 14px; border-left: 4px solid #b3261e; background: rgba(179, 38, 30, .1); }
+.ap-ofertas-envio h3 { margin: 0 0 6px; }
+.ap-ofertas-texto { width: 100%; margin: 8px 0; padding: 10px; font: inherit; line-height: 1.4; resize: vertical; }

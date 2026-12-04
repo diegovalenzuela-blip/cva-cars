@@ -21,6 +21,7 @@ export type AutoPortada = {
   nombre: string;
   detalle: string;
   precio: number;
+  precioAntes?: number | null;
   foto: string;
   reservado: boolean;
   etiqueta: string;
@@ -111,7 +112,10 @@ export default function Portada({
                 <strong>{destacado.nombre}</strong>
                 <span className="por-auto-dat">{destacado.detalle}</span>
                 <span className="por-auto-pie">
-                  <span className="por-auto-precio">{plata(destacado.precio)}</span>
+                  <span className="por-auto-precio">
+                    {destacado.precioAntes ? <s className="of-antes-por">{plata(destacado.precioAntes)}</s> : null}
+                    {plata(destacado.precio)}
+                  </span>
                   <span className="por-auto-ver">Ver ficha →</span>
                 </span>
               </span>
