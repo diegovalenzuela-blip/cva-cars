@@ -15,7 +15,7 @@
 .sv-hero p { max-width: 48ch; margin: 0 0 26px; font-size: 1.15rem; }
 .sv-indice { display: flex; flex-wrap: wrap; gap: 8px; }
 .sv-indice a { padding: 8px 13px; border: 1px solid var(--bronce); background: rgba(0, 0, 0, .6); text-decoration: none; font-size: .9rem; }
-.sv-indice a:hover { border-color: var(--crema); }
+@media (hover: hover) and (pointer: fine) { .sv-indice a:hover { border-color: var(--crema); } }
 
 .sv-transfer { padding: 110px 0 64px; background: #0d0a07 center / cover; }
 .sv-transfer-in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: end; }

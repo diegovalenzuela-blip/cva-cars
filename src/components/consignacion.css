@@ -41,7 +41,8 @@
 .ev-error { display: block; margin: 5px 0 0; color: #ff9a90; font-size: .84rem; font-weight: 400; }
 .ev-ayuda { margin: 0 0 10px; color: #e8dba5; font-size: .9rem; }
 .ev-subir { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px; border: 1px dashed var(--bronce); background: #0d0a07; cursor: pointer; }
-.ev-subir:hover, .ev-subir:focus-within { border-color: var(--crema); }
+.ev-subir:focus-within { border-color: var(--crema); }
+@media (hover: hover) and (pointer: fine) { .ev-subir:hover { border-color: var(--crema); } }
 .ev-subir input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .ev-subir span { color: #c9bb88; font-size: .85rem; }
 .ev-subir.lleno { opacity: .55; }
