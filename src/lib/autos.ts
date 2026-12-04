@@ -11,6 +11,7 @@ export type AutoPublico = {
   anio: number;
   km: number | null;
   precio: number;
+  precio_antes: number | null;
   estado: string;
   fotos: string[];
   ubicacion: string | null;
@@ -30,6 +31,7 @@ type Fila = {
   anio: number;
   km: number | null;
   precio: number;
+  precio_antes?: number | string | null;
   estado: string;
   fotos: string[] | null;
   ubicacion?: string | null;
@@ -48,6 +50,12 @@ function soloHttp(fotos: unknown): string[] {
   return fotos.filter((u): u is string => typeof u === "string" && /^https?:\/\//i.test(u));
 }
 
+// bigint llega como número (o texto); solo se acepta un entero positivo.
+const aPrecioAntes = (v: unknown): number | null => {
+  const n = Number(v);
+  return v !== null && v !== undefined && Number.isFinite(n) && n > 0 ? n : null;
+};
+
 const aCatalogo = (c: unknown): Catalogo => (c === "trabajo" ? "trabajo" : "general");
 
 function aPublico(a: Fila): AutoPublico {
@@ -59,6 +67,7 @@ function aPublico(a: Fila): AutoPublico {
     anio: a.anio,
     km: a.km ?? null,
     precio: a.precio,
+    precio_antes: aPrecioAntes(a.precio_antes),
     estado: a.estado,
     fotos: soloHttp(a.fotos),
     ubicacion: a.ubicacion ?? null,
@@ -148,6 +157,7 @@ export async function getAutoPorCodigo(codigo: string): Promise<AutoDetalle | nu
       anio: Number(a.anio) || 0,
       km: typeof a.km === "number" ? a.km : null,
       precio: Number(a.precio) || 0,
+      precio_antes: aPrecioAntes(a.precio_antes),
       estado: String(a.estado),
       fotos: soloHttp(a.fotos as string[] | null),
       ubicacion: txt("ubicacion"),

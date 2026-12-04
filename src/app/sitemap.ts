@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paginas = [
     "",
     "/catalogo",
+    "/ofertas",
     "/vehiculos-de-trabajo",
     "/revision-tecnica",
     "/nosotros",

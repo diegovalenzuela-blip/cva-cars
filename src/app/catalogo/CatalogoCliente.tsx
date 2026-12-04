@@ -4,6 +4,8 @@ import Link from "next/link";
 import "@/components/cta-consigna.css";
 import Aparece from "@/components/Aparece";
 import CompartirAuto from "@/components/CompartirAuto";
+import PrecioOferta, { CintaOferta } from "@/components/PrecioOferta";
+import { enOferta } from "@/lib/oferta";
 import { useEffect, useMemo, useState } from "react";
 import { wa } from "@/lib/datos";
 import { imgSrc, imgSrcSet } from "@/lib/img";
@@ -16,6 +18,7 @@ type Auto = {
   anio: number;
   km: number | null;
   precio: number;
+  precio_antes?: number | null;
   estado: string;
   fotos: string[];
   ubicacion: string | null;
@@ -36,12 +39,14 @@ export default function CatalogoCliente({
   autosInicial,
   titulo = "Catálogo de autos en Chillán",
   bajada,
+  esOfertas = false,
   filtrosAvanzados = false,
   textoVacio = "Pronto publicaremos nuevos autos.",
 }: {
   autosInicial: Auto[];
   titulo?: string;
   bajada?: string;
+  esOfertas?: boolean;
   filtrosAvanzados?: boolean;
   textoVacio?: string;
 }) {
@@ -152,6 +157,9 @@ export default function CatalogoCliente({
       <div className="catalogo-contenido">
       <h1>{titulo}</h1>
       {bajada && <p className="sub catalogo-bajada">{bajada}</p>}
+      {!esOfertas && autos.some(enOferta) && (
+        <Link className="of-enlace" href="/ofertas">Ver los autos en oferta →</Link>
+      )}
       <p className="sub">
         {rango
           ? "Precios desde " + plata(rango.menor) + " hasta " + plata(rango.mayor)
@@ -304,6 +312,7 @@ export default function CatalogoCliente({
                 <div className="foto">Foto próximamente</div>
               )}
             </Link>
+            <CintaOferta auto={x} />
             <CompartirAuto codigo={x.codigo} titulo={x.marca + " " + x.modelo + " " + x.anio} />
             <div className="in">
               <h3><Link href={"/autos/" + x.codigo}>{x.marca} {x.modelo}</Link></h3>
@@ -318,7 +327,7 @@ export default function CatalogoCliente({
                   {x.ubicacion}
                 </p>
               )}
-              <div className="precio">{plata(x.precio)}</div>
+              <PrecioOferta auto={x} />
               <Link className="btn" href={"/autos/" + x.codigo}>Ver fotos y detalles</Link>
               <a
                 className="btn btn-wsp"

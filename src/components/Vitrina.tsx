@@ -6,6 +6,7 @@ import { wa } from "@/lib/datos";
 import { imgSrc, imgSrcSet } from "@/lib/img";
 import Aparece from "./Aparece";
 import CompartirAuto from "./CompartirAuto";
+import PrecioOferta, { CintaOferta } from "./PrecioOferta";
 
 export type AutoVitrina = {
   id: string;
@@ -15,6 +16,7 @@ export type AutoVitrina = {
   anio: number;
   km: number | null;
   precio: number;
+  precio_antes?: number | null;
   estado: string;
   fotos: string[];
   ubicacion: string | null;
@@ -99,7 +101,7 @@ export default function Vitrina({
                 </ul>
                 {estrella.estado === "reservado" && <p className="det-reservado">RESERVADO</p>}
                 <div className="vit-precio-fila">
-                  <div className="vit-precio">{plata(estrella.precio)}</div>
+                  <PrecioOferta auto={estrella} className="vit-precio" />
                   <CompartirAuto
                     variante="chico"
                     codigo={estrella.codigo}
@@ -150,6 +152,7 @@ export default function Vitrina({
                       <div className="foto">Foto próximamente</div>
                     )}
                     <span className="vit-precio-tag">{plata(x.precio)}</span>
+                    <CintaOferta auto={x} />
                     {x.destacado && <span className="vit-estrellita" aria-label="Destacado">★</span>}
                     <span className="vit-brillo" aria-hidden="true" />
                   </Link>

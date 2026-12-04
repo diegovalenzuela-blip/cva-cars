@@ -9,6 +9,8 @@ import { JsonLd, autoJson } from "@/lib/seo";
 import Galeria from "./Galeria";
 import "@/components/cta-consigna.css";
 import CompartirAuto from "@/components/CompartirAuto";
+import PrecioOferta from "@/components/PrecioOferta";
+import { enOferta } from "@/lib/oferta";
 
 export const revalidate = 60;
 
@@ -104,7 +106,8 @@ export default async function Detalle({ params }: Props) {
         <div>
           <h1>{titulo}</h1>
           {auto.estado === "reservado" && <p className="det-reservado">RESERVADO</p>}
-          <div className="precio" style={{ fontSize: "2.2rem" }}>${auto.precio.toLocaleString("es-CL")}</div>
+          {enOferta(auto) && <p className="of-banda"><b>En oferta</b> · rebajado de {plata(auto.precio_antes!)}</p>}
+          <PrecioOferta auto={auto} style={{ fontSize: "2.2rem" }} />
           {/* El botón va junto al precio: es lo primero que se busca al decidir escribir. */}
           <div className="det-acciones">
             <a className="btn fill" href={consulta} target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
