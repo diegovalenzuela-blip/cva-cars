@@ -199,3 +199,7 @@
 /* Autos en oferta */
 .ap-oferta { display: block; margin-top: 2px; color: #ff8a80; font-weight: 700; }
 .ap-oferta s { opacity: .75; }
+
+/* Borrador sin guardar */
+.ap-borrador { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; padding: 12px 14px; border-left: 4px solid var(--bronce, #8b5a2b); background: rgba(255, 255, 255, .05); }
+.ap-borrador span { flex: 1 1 220px; }

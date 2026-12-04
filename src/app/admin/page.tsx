@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import AccesoAdmin from "./AccesoAdmin";
+import dynamic from "next/dynamic";
 import AutocompletarTexto from "./AutocompletarTexto";
 import { esHeic, esImagenAdmitida, extensionFoto, puedeAbrirse, reducirFoto } from "@/lib/fotos";
 
@@ -48,13 +49,6 @@ type Auto = {
   creado_en?: string;
 };
 
-type Suscriptor = {
-  id: string;
-  email: string;
-  telefono: string;
-  origen: string | null;
-  creado_en: string;
-};
 
 type Catalogo = "general" | "trabajo";
 type Pestana = "inventario" | "trabajo" | "etchevers" | "publicar" | "exhibicion" | "suscriptores";
@@ -122,6 +116,11 @@ const VACIO = {
 const plata = (n: number) => "$" + n.toLocaleString("es-CL");
 const enVitrina = (a: Auto) =>
   a.catalogo !== "trabajo" && a.publicado && a.en_exhibicion && ["disponible", "reservado"].includes(a.estado);
+// Se descarga solo al abrir la pestaña: la mayoría de las visitas al panel no la usa.
+const Suscriptores = dynamic(() => import("./Suscriptores"), {
+  loading: () => <p className="ap-conteo">Cargando suscriptores…</p>,
+});
+
 const visiblePublico = (a: Auto) => a.publicado && ["disponible", "reservado"].includes(a.estado);
 
 const rutaFoto = (automotoraId: string, extension: string) =>
@@ -152,9 +151,8 @@ export default function Admin() {
   const [preparandoFotos, setPreparandoFotos] = useState("");
   const [avisoFotos, setAvisoFotos] = useState("");
   const tandaFotos = useRef(0);
-  const [suscriptores, setSuscriptores] = useState<Suscriptor[]>([]);
-  const [busquedaSus, setBusquedaSus] = useState("");
-  const [errorSus, setErrorSus] = useState("");
+  const automotoraRef = useRef<string | null>(null);
+  const [totalSuscriptores, setTotalSuscriptores] = useState(0);
 
   // Avisos flotantes: se ven estés donde estés en el panel.
   const avisar = useCallback((texto: string, error = false) => {
@@ -171,30 +169,30 @@ export default function Admin() {
       setSesion(data.session);
       setListo(true);
     });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSesion(s));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => {
+      if (!s) automotoraRef.current = null;
+      setSesion(s);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Recarga los autos y su clasificación a la vez. La automotora se consulta una sola vez.
   const cargar = useCallback(async () => {
-    const { data: perfil } = await supabase
-      .from("perfiles")
-      .select("automotora_id")
-      .maybeSingle();
-    if (!perfil) {
-      avisar("Tu usuario no está vinculado a una automotora.", true);
-      return;
+    if (!automotoraRef.current) {
+      const { data: perfil } = await supabase.from("perfiles").select("automotora_id").maybeSingle();
+      if (!perfil) {
+        avisar("Tu usuario no está vinculado a una automotora.", true);
+        return;
+      }
+      automotoraRef.current = perfil.automotora_id;
+      setAutomotoraId(perfil.automotora_id);
     }
-    setAutomotoraId(perfil.automotora_id);
-    const { data } = await supabase
-      .from("autos")
-      .select("*")
-      .eq("automotora_id", perfil.automotora_id)
-      .order("creado_en", { ascending: false });
+    const id = automotoraRef.current;
+    const [{ data }, { data: clases, error: errorClases }] = await Promise.all([
+      supabase.from("autos").select("*").eq("automotora_id", id).order("creado_en", { ascending: false }),
+      supabase.from("autos_clasificacion").select("auto_id,clasificacion").eq("automotora_id", id),
+    ]);
     setAutos((data as Auto[]) ?? []);
-    const { data: clases, error: errorClases } = await supabase
-      .from("autos_clasificacion")
-      .select("auto_id,clasificacion")
-      .eq("automotora_id", perfil.automotora_id);
     if (errorClases) avisar("No se pudo cargar la clasificación interna: " + errorClases.message, true);
     setClasificaciones(
       Object.fromEntries(
@@ -221,25 +219,76 @@ export default function Admin() {
     }
   }
 
-  const cargarSuscriptores = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("suscriptores")
-      .select("id,email,telefono,origen,creado_en")
-      .order("creado_en", { ascending: false });
-    if (error) {
-      setErrorSus("No se pudo cargar la lista de suscriptores: " + error.message);
-      return;
-    }
-    setErrorSus("");
-    setSuscriptores((data as Suscriptor[]) ?? []);
-  }, []);
-
   useEffect(() => {
     if (!sesion) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial del panel al iniciar sesión
     cargar();
-    cargarSuscriptores();
-  }, [sesion, cargar, cargarSuscriptores]);
+    // Solo se cuenta; la lista completa se carga al abrir la pestaña Suscriptores.
+    supabase.from("suscriptores").select("id", { count: "exact", head: true }).then(({ count }) => setTotalSuscriptores(count ?? 0));
+  }, [sesion, cargar]);
+
+  // ---- Cambios sin guardar y borrador ----
+  // "Sucio" = el formulario de publicar tiene cambios que aún no se guardan.
+  const claveForm = JSON.stringify([form, publicadoForm, fotos.map((f) => f.id)]);
+  const claveVacia = useMemo(() => JSON.stringify([VACIO, true, []]), []);
+  const [claveBase, setClaveBase] = useState("");
+  useEffect(() => {
+    // Al entrar a la pestaña (o cambiar de auto) el estado de partida es el que se ve en ese momento.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- parte del estado actual al entrar
+    if (pestana === "publicar") setClaveBase(claveForm);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al cambiar de pestaña o de auto
+  }, [pestana, editId]);
+  const sucio = pestana === "publicar" && claveForm !== claveBase && claveForm !== claveVacia;
+
+  useEffect(() => {
+    if (!sucio) return;
+    const avisarSalida = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", avisarSalida);
+    return () => window.removeEventListener("beforeunload", avisarSalida);
+  }, [sucio]);
+
+  // Borrador de un auto nuevo: sobrevive a un cierre del navegador o a una caída de conexión.
+  // Las fotos no se guardan (son archivos); el resto del formulario sí.
+  const CLAVE_BORRADOR = "cva-admin-borrador";
+  const [borrador, setBorrador] = useState<{ form: typeof VACIO; publicado: boolean } | null>(null);
+  useEffect(() => {
+    try {
+      const t = window.localStorage.getItem(CLAVE_BORRADOR);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- lectura única del navegador
+      if (t) setBorrador(JSON.parse(t));
+    } catch {
+      /* sin almacenamiento: el panel funciona igual */
+    }
+  }, []);
+  useEffect(() => {
+    if (!sucio || editId) return;
+    const id = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ form, publicado: publicadoForm }));
+      } catch {
+        /* sin almacenamiento */
+      }
+    }, 800);
+    return () => window.clearTimeout(id);
+  }, [sucio, editId, form, publicadoForm]);
+  function descartarBorrador() {
+    setBorrador(null);
+    try {
+      window.localStorage.removeItem(CLAVE_BORRADOR);
+    } catch {
+      /* sin almacenamiento */
+    }
+  }
+  function recuperarBorrador() {
+    if (!borrador) return;
+    setForm({ ...VACIO, ...borrador.form });
+    setPublicadoForm(borrador.publicado);
+    setBorrador(null);
+    avisar("Borrador recuperado. Agrega las fotos de nuevo y publica.");
+  }
 
   function campo(k: keyof typeof VACIO) {
     return (
@@ -518,6 +567,7 @@ export default function Admin() {
             : nombre + " guardado como borrador."
       );
       limpiar();
+      descartarBorrador();
       await cargar();
       setPestana(datos.catalogo === "trabajo" ? "trabajo" : "inventario");
     } catch (err) {
@@ -651,43 +701,6 @@ export default function Admin() {
     }
   }
 
-  async function borrarSuscriptor(s: Suscriptor) {
-    if (!confirm("¿Quitar a " + s.email + " de la lista? No se puede deshacer.")) return;
-    const { error } = await supabase.from("suscriptores").delete().eq("id", s.id);
-    if (error) avisar("Error: " + error.message, true);
-    else {
-      avisar("Suscriptor quitado de la lista.");
-      cargarSuscriptores();
-    }
-  }
-
-  function exportarSuscriptores() {
-    const filas = [["Fecha", "Correo", "Teléfono", "Página"]].concat(
-      suscriptores.map((s) => [
-        new Date(s.creado_en).toLocaleString("es-CL"),
-        s.email,
-        s.telefono,
-        s.origen ?? "",
-      ])
-    );
-    // Separado por ";" y con BOM para que Excel en español lo abra bien.
-    const csv = "﻿" + filas.map((f) => f.map((c) => '"' + c.replace(/"/g, '""') + '"').join(";")).join("\r\n");
-    const enlace = document.createElement("a");
-    enlace.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    enlace.download = "suscriptores-chillan-vende-autos.csv";
-    enlace.click();
-    URL.revokeObjectURL(enlace.href);
-  }
-
-  async function copiarCorreos() {
-    try {
-      await navigator.clipboard.writeText(suscriptores.map((s) => s.email).join(", "));
-      avisar(suscriptores.length + " correos copiados. Pégalos en tu correo (en CCO).");
-    } catch {
-      avisar("No se pudieron copiar los correos.", true);
-    }
-  }
-
   const catalogoVista: Catalogo = pestana === "trabajo" ? "trabajo" : "general";
   // "Autos de Etchevers" junta los de ambos catálogos que tengan esa clasificación.
   const vistaEtchevers = pestana === "etchevers";
@@ -740,11 +753,6 @@ export default function Admin() {
     return lista;
   }, [autos, busqueda, filtroEstado, orden, catalogoVista, pestana, clasificaciones, filtroClasificacion]);
 
-  const suscriptoresFiltrados = suscriptores.filter((s) => {
-    const t = busquedaSus.trim().toLowerCase();
-    return !t || s.email.toLowerCase().includes(t) || s.telefono.includes(t);
-  });
-
   if (!listo) return null;
 
   if (!sesion) return <AccesoAdmin />;
@@ -782,7 +790,7 @@ export default function Admin() {
         <div><b>{autos.length - totalPublicados}</b><span>No publicados</span></div>
         <div><b>{autos.filter(visiblePublico).length}</b><span>En la página</span></div>
         <div><b>{autosExhibicion.length}/{MAX_EXHIBICION}</b><span>En exhibición</span></div>
-        <div><b>{suscriptores.length}</b><span>Suscriptores</span></div>
+        <div><b>{totalSuscriptores}</b><span>Suscriptores</span></div>
       </div>
 
       <nav className="ap-tabs" role="tablist" aria-label="Secciones del panel">
@@ -792,7 +800,7 @@ export default function Admin() {
           ["etchevers", "Autos de Etchevers", totalEtchevers],
           ["publicar", editId ? "Editar auto" : "Publicar auto", null],
           ["exhibicion", "Exhibición", autosExhibicion.length + "/" + MAX_EXHIBICION],
-          ["suscriptores", "Suscriptores", suscriptores.length],
+          ["suscriptores", "Suscriptores", totalSuscriptores],
         ] as [Pestana, string, number | string | null][]).map(([v, t, n]) => (
           <button
             key={v}
@@ -984,6 +992,13 @@ export default function Admin() {
 
       {pestana === "publicar" && (
         <form className="ap-form" onSubmit={guardar}>
+          {borrador && !editId && !sucio && (
+            <div className="ap-borrador" role="status">
+              <span>Tienes un auto a medio llenar que no se guardó. Las fotos hay que agregarlas de nuevo.</span>
+              <button type="button" className="btn fill" onClick={recuperarBorrador}>Recuperar</button>
+              <button type="button" className="btn" onClick={descartarBorrador}>Descartar</button>
+            </div>
+          )}
           <div className="ap-form-titulo">
             <h2>{editId ? "Editar vehículo" : "Publicar vehículo"}</h2>
             {editId && <span className="ap-ref">Editando · {form.marca} {form.modelo}</span>}
@@ -1341,49 +1356,7 @@ export default function Admin() {
         </section>
       )}
 
-      {pestana === "suscriptores" && (
-        <section aria-label="Suscriptores">
-          <div className="ap-form-titulo">
-            <h2>Suscriptores</h2>
-            <span className="ap-ref">Personas que pidieron recibir noticias y ofertas</span>
-          </div>
-          {errorSus && <p className="adm-msg">{errorSus}</p>}
-          <div className="ap-barra">
-            <label className="ap-buscar">
-              <span className="ap-oculto">Buscar suscriptor</span>
-              <input type="search" value={busquedaSus} onChange={(e) => setBusquedaSus(e.target.value)} placeholder="Buscar por correo o teléfono…" />
-            </label>
-            <button type="button" className="btn" onClick={copiarCorreos} disabled={!suscriptores.length}>Copiar correos</button>
-            <button type="button" className="btn fill" onClick={exportarSuscriptores} disabled={!suscriptores.length}>Descargar Excel (CSV)</button>
-          </div>
-          <p className="ap-conteo">{suscriptoresFiltrados.length} de {suscriptores.length} suscriptores</p>
-
-          {suscriptores.length === 0 ? (
-            <div className="ap-vacio">
-              <p>Todavía no hay suscriptores. Aparecerán aquí cuando alguien se anote desde la ventana de la página.</p>
-            </div>
-          ) : (
-            <div className="ap-tabla-envoltura">
-              <table className="ap-tabla">
-                <thead>
-                  <tr><th>Fecha</th><th>Correo</th><th>Teléfono</th><th>Página</th><th><span className="ap-oculto">Acciones</span></th></tr>
-                </thead>
-                <tbody>
-                  {suscriptoresFiltrados.map((s) => (
-                    <tr key={s.id}>
-                      <td>{new Date(s.creado_en).toLocaleDateString("es-CL", { day: "2-digit", month: "short", year: "numeric" })}</td>
-                      <td><a href={"mailto:" + s.email}>{s.email}</a></td>
-                      <td><a href={"https://wa.me/" + s.telefono.replace(/\D/g, "")} target="_blank" rel="noreferrer">{s.telefono}</a></td>
-                      <td>{s.origen ?? "—"}</td>
-                      <td><button type="button" className="ap-b peligro" onClick={() => borrarSuscriptor(s)}>Quitar</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
+      {pestana === "suscriptores" && <Suscriptores avisar={avisar} onTotal={setTotalSuscriptores} />}
 
       {aviso && (
         <div className={"ap-aviso" + (aviso.error ? " error" : "")} role="status" aria-live="polite">
