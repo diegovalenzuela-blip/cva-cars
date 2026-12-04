@@ -195,3 +195,7 @@
 .adm-portada small { color: #b7aa96; font-size: .82rem; }
 .adm-marca-destacado { display: inline-block; width: fit-content; padding: 1px 8px; background: var(--rojo); color: #fff; font: 700 .72rem var(--f-titulo), sans-serif; text-transform: uppercase; letter-spacing: .06em; }
 @media (max-width: 760px) { .adm-portada { grid-template-columns: 1fr; } }
+
+/* Autos en oferta */
+.ap-oferta { display: block; margin-top: 2px; color: #ff8a80; font-weight: 700; }
+.ap-oferta s { opacity: .75; }

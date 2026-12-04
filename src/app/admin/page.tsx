@@ -28,6 +28,7 @@ type Auto = {
   anio: number;
   km: number | null;
   precio: number;
+  precio_antes?: number | null;
   combustible: string | null;
   transmision: string | null;
   color: string | null;
@@ -101,6 +102,7 @@ const VACIO = {
   km: "",
   duenos: "",
   precio: "",
+  precio_antes: "",
   combustible: "",
   transmision: "",
   color: "",
@@ -276,6 +278,7 @@ export default function Admin() {
       km: a.km ? String(a.km) : "",
       duenos: a.duenos == null ? "" : String(a.duenos),
       precio: a.precio ? String(a.precio) : "",
+      precio_antes: a.precio_antes ? String(a.precio_antes) : "",
       combustible: a.combustible ?? "",
       transmision: a.transmision ?? "",
       color: a.color ?? "",
@@ -316,7 +319,7 @@ export default function Admin() {
   function duplicar(a: Auto) {
     limpiar();
     // El respaldo es propio de cada vehículo: no se copia.
-    setForm({ ...aFormulario(a), estado: "disponible", estado_papeles: "", mantenciones: "", revision_tecnica: "", acepta_parte_pago: false, precio_negociable: false });
+    setForm({ ...aFormulario(a), estado: "disponible", estado_papeles: "", mantenciones: "", revision_tecnica: "", acepta_parte_pago: false, precio_negociable: false, precio_antes: "" });
     setPublicadoForm(false);
     setFotos((a.fotos ?? []).map((url, i) => ({ id: `copia-${i}-${url}`, url, preview: url })));
     setPestana("publicar");
@@ -408,6 +411,9 @@ export default function Admin() {
     !(Number(form.precio) > 0) && "precio",
   ].filter(Boolean) as string[];
 
+  // La oferta necesita un precio anterior mayor que el precio actual.
+  const ofertaInvalida = form.precio_antes.trim() !== "" && !(Number(form.precio_antes) > Number(form.precio));
+
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
     if (!automotoraId) return;
@@ -417,6 +423,11 @@ export default function Admin() {
       submitter?.dataset.publicado === "true" ? true :
       submitter?.dataset.publicado === "false" ? false :
       publicadoForm;
+
+    if (ofertaInvalida) {
+      avisar("El precio anterior de la oferta debe ser mayor que el precio actual. Si no hay oferta, déjalo vacío.", true);
+      return;
+    }
 
     if (preparandoFotos) {
       avisar("Espera a que terminen de revisarse las fotos.", true);
@@ -464,6 +475,7 @@ export default function Admin() {
         km: form.km ? Number(form.km) : null,
         duenos: form.duenos ? Number(form.duenos) : null,
         precio: Number(form.precio) || 0,
+        precio_antes: form.precio_antes.trim() ? Number(form.precio_antes) : null,
         combustible: form.combustible.trim() || null,
         transmision: form.transmision.trim() || null,
         color: form.color.trim() || null,
@@ -911,6 +923,9 @@ export default function Admin() {
                   <strong className="adm-item-precio">
                     {a.precio > 0 ? plata(a.precio) : "Precio pendiente"}
                   </strong>
+                  {a.precio_antes != null && a.precio_antes > a.precio && (
+                    <small className="ap-oferta">En oferta · antes <s>{plata(a.precio_antes)}</s></small>
+                  )}
                 </div>
 
                 <div className="ap-auto-acc">
@@ -1096,6 +1111,17 @@ export default function Admin() {
                 Precio (CLP)
                 <input type="number" inputMode="numeric" value={form.precio} onChange={campo("precio")} placeholder="12990000" />
                 {Number(form.precio) > 0 && <small className="ap-precio">{plata(Number(form.precio))}</small>}
+              </label>
+              <label>
+                Precio anterior (solo si está en oferta)
+                <input type="number" inputMode="numeric" value={form.precio_antes} onChange={campo("precio_antes")} placeholder="Vacío = sin oferta" />
+                {form.precio_antes.trim() !== "" && (
+                  <small className="ap-precio">
+                    {ofertaInvalida
+                      ? "Debe ser mayor que el precio actual"
+                      : "En oferta: −" + Math.floor(((Number(form.precio_antes) - Number(form.precio)) / Number(form.precio_antes)) * 100) + "%"}
+                  </small>
+                )}
               </label>
             </div>
             <datalist id="ap-marcas">
