@@ -362,14 +362,25 @@ export default function PanelCRM({
                     clientes={clientes}
                     avisar={avisar}
                     cerrar={() => setNuevaConsignacion(false)}
-                    guardado={async () => {
-                      setNuevaConsignacion(false);
+                    guardado={async (seguir) => {
+                      if (!seguir) setNuevaConsignacion(false);
                       await recargar();
                     }}
                   />
                 ) : (
                   <button type="button" className="btn fill" onClick={() => setNuevaConsignacion(true)}>+ Nueva consignación</button>
                 )}
+                <div className="ap-barra crm-barra">
+                  <label className="ap-buscar">
+                    <span className="ap-oculto">Buscar consignación</span>
+                    <input
+                      type="search"
+                      value={busqueda}
+                      onChange={(e) => setBusqueda(e.target.value)}
+                      placeholder="Buscar por dueño, teléfono, patente o vehículo…"
+                    />
+                  </label>
+                </div>
                 <button type="button" className="ap-b crm-respaldo" onClick={exportarConsignaciones} disabled={!base.consignaciones.length}>
                   Descargar consignaciones (CSV)
                 </button>
@@ -402,12 +413,19 @@ export default function PanelCRM({
                               <button type="button" className="crm-nombre" onClick={() => dueno && setModo({ tipo: "ficha", id: dueno.id })}>
                                 {v ? nombreVehiculo(v) : "Vehículo"}
                               </button>
-                              <p className="crm-vehiculo">{v?.patente} · {dueno?.nombre}</p>
+                              <p className="crm-vehiculo">{v?.patente} · {dueno?.nombre}{dueno?.telefono ? " · " + dueno.telefono : ""}</p>
                               <p className="ap-auto-datos">
                                 {[c.precio_solicitado ? plata(c.precio_solicitado) : null, c.precio_minimo ? `Mínimo ${plata(c.precio_minimo)}` : null].filter(Boolean).join(" · ") || "Sin precio informado"}
                               </p>
                             </div>
-                            <SelectorConsignacion consignacion={c} avisar={avisar} recargar={recargar} />
+                            <div className="crm-tarjeta-acc">
+                              <SelectorConsignacion consignacion={c} avisar={avisar} recargar={recargar} />
+                              <div className="ap-botones">
+                                {dueno && enlaceWhatsApp(dueno) && <a className="ap-b principal" href={enlaceWhatsApp(dueno)!} target="_blank" rel="noreferrer">WhatsApp</a>}
+                                {dueno?.telefono && <a className="ap-b" href={"tel:" + dueno.telefono}>Llamar</a>}
+                                {dueno && <button type="button" className="ap-b" onClick={() => setModo({ tipo: "ficha", id: dueno.id })}>Ficha</button>}
+                              </div>
+                            </div>
                           </article>
                         );
                       })}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CamposCliente } from "./Campos";
 import { borradorConsignacion, buscarClientes, validarConsignacion, type BorradorConsignacion } from "./consignacion";
 import { crearCliente, crearConsignacion, ErrorCRM } from "./datos";
@@ -18,13 +18,15 @@ export default function FormConsignacion({
   clientes: Cliente[];
   avisar: (texto: string, error?: boolean) => void;
   cerrar: () => void;
-  guardado: () => void;
+  guardado: (seguir: boolean) => void | Promise<void>;
 }) {
   const [b, setB] = useState<BorradorConsignacion>(borradorConsignacion);
   const [busqueda, setBusqueda] = useState("");
   const [contacto, setContacto] = useState<ReturnType<typeof borradorCliente> | null>(null);
   const [creado, setCreado] = useState<Cliente | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [registradas, setRegistradas] = useState(0);
+  const otra = useRef(false);
 
   const dueno = clientes.find((c) => c.id === b.cliente_id) ?? (creado && b.cliente_id === creado.id ? creado : null);
   const coincidencias = useMemo(() => buscarClientes(clientes, busqueda), [clientes, busqueda]);
@@ -72,9 +74,21 @@ export default function FormConsignacion({
         clienteId = destino.id;
       }
       await crearConsignacion(automotoraId, { ...r.datos, cliente_id: clienteId }, hoyISO());
+      const seguir = otra.current;
+      otra.current = false;
       avisar("Consignación agregada.");
-      guardado();
+      if (seguir) {
+        setB(borradorConsignacion());
+        setBusqueda("");
+        setContacto(null);
+        setCreado(null);
+        setRegistradas((n) => n + 1);
+        setGuardando(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      await guardado(seguir);
     } catch (err) {
+      otra.current = false;
       avisar(err instanceof ErrorCRM ? err.message : "No se pudo guardar la consignación.", true);
       setGuardando(false);
     }
@@ -83,7 +97,7 @@ export default function FormConsignacion({
   return (
     <form className="crm-form" onSubmit={guardar}>
       <fieldset className="ap-bloque">
-        <legend>Nueva consignación</legend>
+        <legend>Nueva consignación{registradas > 0 ? " · " + registradas + " registrada" + (registradas > 1 ? "s" : "") + " en esta sesión" : ""}</legend>
 
         <div className="crm-campos">
           <div className="crm-ancho">
@@ -152,10 +166,6 @@ export default function FormConsignacion({
             <input value={b.modelo} onChange={cambiar("modelo")} maxLength={80} />
           </label>
           <label>
-            Versión
-            <input value={b.version} onChange={cambiar("version")} maxLength={120} placeholder="Ej. 2.0 TDI 4x4" />
-          </label>
-          <label>
             Año
             <input inputMode="numeric" value={b.anio} onChange={numero("anio", 4)} />
           </label>
@@ -165,11 +175,19 @@ export default function FormConsignacion({
           </label>
         </div>
 
-        <h4>Condiciones de la consignación</h4>
+        <h4>Precio</h4>
         <div className="crm-campos">
           <label>
             Precio pedido
             <input inputMode="numeric" value={b.precio_solicitado} onChange={numero("precio_solicitado")} placeholder="Ej. 6500000" />
+          </label>
+          </div>
+        <details className="imp-detalle">
+          <summary>Más datos (opcional)</summary>
+          <div className="crm-campos">
+          <label>
+            Versión
+            <input value={b.version} onChange={cambiar("version")} maxLength={120} placeholder="Ej. 2.0 TDI 4x4" />
           </label>
           <label>
             Precio mínimo
@@ -202,10 +220,12 @@ export default function FormConsignacion({
             Observaciones
             <textarea value={b.observaciones} onChange={cambiar("observaciones")} maxLength={2000} rows={3} />
           </label>
-        </div>
+          </div>
+        </details>
 
         <div className="ap-botones">
           <button type="submit" className="ap-b principal" disabled={guardando}>Guardar consignación</button>
+          <button type="submit" className="ap-b" disabled={guardando} onClick={() => { otra.current = true; }}>Guardar y agregar otra</button>
           <button type="button" className="ap-b" onClick={cerrar} disabled={guardando}>Cancelar</button>
         </div>
       </fieldset>
