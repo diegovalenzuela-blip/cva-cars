@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { borradorVenta, FORMAS_PAGO, nombreFormaPago, validarVenta, type BorradorVenta, type DatosVenta, type FormaPago } from "./venta";
 import {
   CANALES,
   ETAPAS,
+  fechaCorta,
+  hoyISO,
   MOTIVOS_PERDIDA,
   plata,
   type AutoCRM,
@@ -109,15 +112,27 @@ export function CamposOportunidad({
   );
 }
 
+export function ResumenVenta({ o }: { o: Oportunidad }) {
+  const partes = [
+    o.precio_venta ? "Vendido en " + plata(o.precio_venta) : "Vendido",
+    nombreFormaPago(o.forma_pago),
+    o.fecha_venta ? fechaCorta(o.fecha_venta) : "",
+  ].filter(Boolean);
+  return <p className="ap-auto-datos">{partes.join(" · ")}</p>;
+}
+
 export function SelectorEtapa({
   oportunidad,
   cambiar,
   ocupado,
 }: {
   oportunidad: Oportunidad;
-  cambiar: (etapa: Etapa, motivo: string | null) => void;
+  cambiar: (etapa: Etapa, motivo: string | null, venta?: DatosVenta | null) => void;
   ocupado: boolean;
 }) {
+  const [pideVenta, setPideVenta] = useState(false);
+  const [venta, setVenta] = useState<BorradorVenta>(() => borradorVenta(hoyISO(), oportunidad.presupuesto));
+  const [errorVenta, setErrorVenta] = useState("");
   const [pideMotivo, setPideMotivo] = useState(false);
   const [motivo, setMotivo] = useState(MOTIVOS_PERDIDA[0]);
   return (
@@ -125,21 +140,70 @@ export function SelectorEtapa({
       <label>
         <span className="ap-oculto">Etapa</span>
         <select
-          value={pideMotivo ? "perdido" : oportunidad.etapa}
+          value={pideMotivo ? "perdido" : pideVenta ? "vendido" : oportunidad.etapa}
           disabled={ocupado}
           onChange={(e) => {
             const etapa = e.target.value as Etapa;
             if (etapa === "perdido") {
+              setPideVenta(false);
               setPideMotivo(true);
               return;
             }
+            if (etapa === "vendido" && etapa !== oportunidad.etapa) {
+              setPideMotivo(false);
+              setPideVenta(true);
+              return;
+            }
             setPideMotivo(false);
+            setPideVenta(false);
             if (etapa !== oportunidad.etapa) cambiar(etapa, null);
           }}
         >
           {ETAPAS.map((x) => <option key={x.v} value={x.v}>{x.t}</option>)}
         </select>
       </label>
+      {pideVenta && (
+        <div className="crm-motivo crm-venta">
+          <label>
+            Precio de venta
+            <input
+              inputMode="numeric"
+              value={venta.precio}
+              placeholder="Ej. 5990000"
+              onChange={(e) => setVenta({ ...venta, precio: e.target.value.replace(/\D/g, "").slice(0, 12) })}
+            />
+          </label>
+          <label>
+            Forma de pago
+            <select value={venta.forma_pago} onChange={(e) => setVenta({ ...venta, forma_pago: e.target.value as FormaPago })}>
+              {FORMAS_PAGO.map((f) => <option key={f.v} value={f.v}>{f.t}</option>)}
+            </select>
+          </label>
+          <label>
+            Fecha de venta
+            <input type="date" value={venta.fecha} onChange={(e) => setVenta({ ...venta, fecha: e.target.value })} />
+          </label>
+          {errorVenta && <p className="ap-vacio" role="alert">{errorVenta}</p>}
+          <button
+            type="button"
+            className="ap-b principal"
+            disabled={ocupado}
+            onClick={() => {
+              const r = validarVenta(venta);
+              if (!r.ok) {
+                setErrorVenta(r.error);
+                return;
+              }
+              setErrorVenta("");
+              setPideVenta(false);
+              cambiar("vendido", null, r.datos);
+            }}
+          >
+            Registrar venta
+          </button>
+          <button type="button" className="ap-b" onClick={() => { setPideVenta(false); setErrorVenta(""); }}>Cancelar</button>
+        </div>
+      )}
       {pideMotivo && (
         <div className="crm-motivo">
           <label>

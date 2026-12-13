@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CamposCliente, CamposOportunidad, SelectorEtapa } from "./Campos";
+import { CamposCliente, CamposOportunidad, ResumenVenta, SelectorEtapa } from "./Campos";
+import type { DatosVenta } from "./venta";
 import type { BaseCRM } from "./importador/coincidencias";
 import VehiculosCliente from "./VehiculosCliente";
 import {
@@ -57,7 +58,7 @@ function BloqueOportunidad({
   avisar,
 }: Pick<Comunes, "autos" | "avisar"> & {
   oportunidad: Oportunidad;
-  cambiarEtapa: (o: Oportunidad, etapa: Etapa, motivo: string | null) => Promise<void>;
+  cambiarEtapa: (o: Oportunidad, etapa: Etapa, motivo: string | null, venta?: DatosVenta | null) => Promise<void>;
   refrescar: () => Promise<void>;
 }) {
   const [editando, setEditando] = useState(false);
@@ -88,6 +89,7 @@ function BloqueOportunidad({
           </p>
           {oportunidad.auto_resumen && oportunidad.interes && <p className="ap-auto-datos">Busca: {oportunidad.interes}</p>}
           {oportunidad.motivo_perdida && <p className="ap-auto-datos">Motivo: {oportunidad.motivo_perdida}</p>}
+          {oportunidad.etapa === "vendido" && <ResumenVenta o={oportunidad} />}
           {oportunidad.proxima_fecha && (
             <p className="crm-proxima">
               {fechaCorta(oportunidad.proxima_fecha)}: {oportunidad.proxima_accion || "Hacer seguimiento"}
@@ -97,9 +99,9 @@ function BloqueOportunidad({
         <SelectorEtapa
           oportunidad={oportunidad}
           ocupado={ocupado}
-          cambiar={(etapa, motivo) => {
+          cambiar={(etapa, motivo, venta) => {
             setOcupado(true);
-            cambiarEtapa(oportunidad, etapa, motivo).finally(() => setOcupado(false));
+            cambiarEtapa(oportunidad, etapa, motivo, venta).finally(() => setOcupado(false));
           }}
         />
       </div>
@@ -164,7 +166,7 @@ export default function FichaCliente({
   base: BaseCRM | null;
   cliente: Cliente;
   oportunidades: Oportunidad[];
-  cambiarEtapa: (o: Oportunidad, etapa: Etapa, motivo: string | null) => Promise<void>;
+  cambiarEtapa: (o: Oportunidad, etapa: Etapa, motivo: string | null, venta?: DatosVenta | null) => Promise<void>;
   cerrar: () => void;
 }) {
   const [actividades, setActividades] = useState<Actividad[]>([]);
@@ -345,8 +347,8 @@ export default function FichaCliente({
                 autos={autos}
                 avisar={avisar}
                 refrescar={refrescar}
-                cambiarEtapa={async (op, etapa, motivo) => {
-                  await cambiarEtapa(op, etapa, motivo);
+                cambiarEtapa={async (op, etapa, motivo, venta) => {
+                  await cambiarEtapa(op, etapa, motivo, venta);
                   await cargarHistorial();
                 }}
               />

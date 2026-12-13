@@ -99,3 +99,13 @@
   .crm-etapa { width: 100%; }
   .crm-cab .ap-botones, .crm-cab .ap-b { width: 100%; }
 }
+
+/* ===== Agenda de sesiones de fotos ===== */
+.crm-agenda .crm-form { margin-bottom: 20px; }
+.crm-dia { text-transform: capitalize; }
+.crm-sesion .crm-hora { margin: 0 0 2px; font: 700 1.6rem var(--f-titulo), sans-serif; color: var(--crema); }
+.crm-sesion.hecha, .crm-sesion.cancelada { opacity: .72; }
+.crm-sesion.cancelada .crm-hora, .crm-sesion.cancelada .crm-nombre { text-decoration-line: line-through; }
+.crm-estado-sesion { margin: 6px 0 0; font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #ffd28a; }
+.crm-estado-sesion.hecha { color: #7fd99a; }
+.crm-estado-sesion.cancelada { color: #c9bb88; }
