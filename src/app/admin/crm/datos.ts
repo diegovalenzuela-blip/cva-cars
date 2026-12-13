@@ -400,6 +400,7 @@ export async function crearConsignacion(automotoraId: string, d: DatosConsignaci
         patente: d.patente,
         marca: d.marca,
         modelo: d.modelo,
+        version: d.version,
         anio: d.anio,
         km: d.km,
         propietario_origen: "usuario",
@@ -414,12 +415,13 @@ export async function crearConsignacion(automotoraId: string, d: DatosConsignaci
     automotora_id: automotoraId,
     vehiculo_id: vehiculoId,
     propietario_id: d.cliente_id,
-    estado: "activa",
+    estado: d.estado,
     precio_solicitado: d.precio_solicitado,
     precio_minimo: d.precio_minimo,
     comision_tipo: d.comision_tipo,
     comision_valor: d.comision_valor,
     observaciones: d.observaciones,
+    condiciones: d.condiciones,
     inicio_en: hoy,
   });
   if (error) fallar(error);
