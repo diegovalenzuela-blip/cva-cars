@@ -42,3 +42,25 @@ test("año fuera de rango", () => {
   assert.ok("error" in validarConsignacion({ ...base(), anio: "1800" }, 2027));
   assert.ok("datos" in validarConsignacion({ ...base(), anio: "2018" }, 2027));
 });
+
+import { buscarClientes } from "./consignacion.ts";
+
+test("buscarClientes por nombre sin tildes, teléfono y RUT", () => {
+  const lista = [
+    { nombre: "José Pérez", telefono: "+56912345678", rut: "12345678-5", email: null },
+    { nombre: "Ana Soto", telefono: null, rut: null, email: "ana@correo.cl" },
+  ];
+  assert.equal(buscarClientes(lista, "jose")[0].nombre, "José Pérez");
+  assert.equal(buscarClientes(lista, "9 1234 5678")[0].nombre, "José Pérez");
+  assert.equal(buscarClientes(lista, "12.345.678-5")[0].nombre, "José Pérez");
+  assert.equal(buscarClientes(lista, "ana@")[0].nombre, "Ana Soto");
+  assert.deepEqual(buscarClientes(lista, "zzz"), []);
+  assert.deepEqual(buscarClientes(lista, ""), []);
+});
+
+test("estado y campos nuevos", () => {
+  const r = validarConsignacion({ ...base(), version: " 2.0 TDI ", estado: "por_confirmar", condiciones: " sin canje " });
+  assert.equal(r.datos.version, "2.0 TDI");
+  assert.equal(r.datos.estado, "por_confirmar");
+  assert.equal(r.datos.condiciones, "sin canje");
+});

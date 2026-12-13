@@ -7,6 +7,9 @@ export type BorradorConsignacion = {
   modelo: string;
   anio: string;
   km: string;
+  version: string;
+  estado: "activa" | "por_confirmar";
+  condiciones: string;
   precio_solicitado: string;
   precio_minimo: string;
   comision_tipo: "" | "porcentaje" | "monto";
@@ -21,6 +24,9 @@ export type DatosConsignacion = {
   modelo: string | null;
   anio: number | null;
   km: number | null;
+  version: string | null;
+  estado: "activa" | "por_confirmar";
+  condiciones: string | null;
   precio_solicitado: number | null;
   precio_minimo: number | null;
   comision_tipo: "porcentaje" | "monto" | null;
@@ -29,7 +35,7 @@ export type DatosConsignacion = {
 };
 
 export const borradorConsignacion = (): BorradorConsignacion => ({
-  cliente_id: "", patente: "", marca: "", modelo: "", anio: "", km: "",
+  cliente_id: "", patente: "", marca: "", modelo: "", anio: "", km: "", version: "", estado: "activa", condiciones: "",
   precio_solicitado: "", precio_minimo: "", comision_tipo: "", comision_valor: "", observaciones: "",
 });
 
@@ -84,6 +90,9 @@ export function validarConsignacion(
       modelo: b.modelo.trim().slice(0, 80) || null,
       anio,
       km,
+      version: b.version.trim().slice(0, 120) || null,
+      estado: b.estado,
+      condiciones: b.condiciones.trim().slice(0, 2000) || null,
       precio_solicitado: solicitado,
       precio_minimo: minimo,
       comision_tipo: b.comision_tipo || null,
@@ -91,4 +100,22 @@ export function validarConsignacion(
       observaciones: observaciones || null,
     },
   };
+}
+
+type ClienteBusqueda = { nombre: string; telefono: string | null; rut: string | null; email: string | null };
+
+/** Coincidencias por nombre, teléfono, RUT o correo; sin importar mayúsculas, tildes ni puntuación. */
+export function buscarClientes<T extends ClienteBusqueda>(clientes: T[], consulta: string, max = 6): T[] {
+  const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const q = sinTildes(consulta).trim();
+  const digitos = q.replace(/[^0-9k]/g, "");
+  if (!q) return [];
+  return clientes
+    .filter((c) =>
+      sinTildes(c.nombre).includes(q) ||
+      (c.email ? sinTildes(c.email).includes(q) : false) ||
+      (digitos.length >= 3 &&
+        [c.telefono, c.rut].some((v) => v && v.replace(/[^0-9kK]/g, "").toLowerCase().includes(digitos)))
+    )
+    .slice(0, max);
 }
