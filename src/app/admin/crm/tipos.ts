@@ -73,6 +73,9 @@ export type Oportunidad = {
   motivo_perdida: string | null;
   proxima_accion: string | null;
   proxima_fecha: string | null;
+  precio_venta: number | null;
+  forma_pago: string | null;
+  fecha_venta: string | null;
   cerrado_en: string | null;
   creado_en: string;
 };

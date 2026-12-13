@@ -13,8 +13,11 @@ import type {
   Oportunidad,
   TipoActividad,
 } from "./tipos";
+import type { DatosVenta } from "./venta";
+import type { DatosConsignacion } from "./consignacion";
 
 import type { BaseCRM, ClienteBase, ConsignacionBase, DocumentoBase, VehiculoBase } from "./importador/coincidencias";
+import type { DatosSesion, EstadoSesion, SesionFoto } from "./agenda";
 
 export type ImportacionGuardada = {
   id: string;
@@ -81,6 +84,7 @@ function fallar(e: { code?: string; message: string }): never {
   if (e.message.startsWith("CRM: ")) throw new ErrorCRM(e.message.slice(5));
   if (e.message.includes("crm_consignaciones_vigente_unica")) throw new ErrorCRM("Este vehículo ya tiene una consignación vigente.");
   if (e.message.includes("crm_vehiculos_patente_unica")) throw new ErrorCRM("Esa patente ya está registrada.");
+  if (e.message.includes("crm_sesiones_horario_unico")) throw new ErrorCRM("Ya hay una sesión agendada a esa hora.");
   if (e.code === "23505") throw new ErrorCRM("Ya existe un cliente con ese RUT, teléfono o correo.");
   if (e.code === "23503") throw new ErrorCRM("No se puede eliminar porque tiene vehículos o consignaciones asociados.");
   if (e.code === "23514") throw new ErrorCRM("Hay un dato con formato no válido. Revísalo e intenta de nuevo.");
@@ -291,7 +295,7 @@ export async function crearOportunidad(automotoraId: string, clienteId: string, 
 
 export async function actualizarOportunidad(
   id: string,
-  datos: Partial<DatosOportunidad> & { etapa?: Etapa; motivo_perdida?: string | null }
+  datos: Partial<DatosOportunidad> & Partial<DatosVenta> & { etapa?: Etapa; motivo_perdida?: string | null }
 ) {
   const { error } = await supabase.from("crm_oportunidades").update(datos).eq("id", id);
   if (error) fallar(error);
@@ -324,5 +328,99 @@ export async function crearActividad(
   }
 ) {
   const { error } = await supabase.from("crm_actividades").insert({ ...datos, automotora_id: automotoraId });
+  if (error) fallar(error);
+}
+
+// ===== Agenda de sesiones de fotos =====
+
+export async function listarSesiones(automotoraId: string, desde: string, hasta: string) {
+  const { data, error } = await supabase
+    .from("crm_sesiones_fotos")
+    .select("*")
+    .eq("automotora_id", automotoraId)
+    .gte("fecha", desde)
+    .lte("fecha", hasta)
+    .order("fecha")
+    .order("hora");
+  if (error) fallar(error);
+  return (data ?? []) as SesionFoto[];
+}
+
+/** Vehículos de los clientes, para elegir cuál se fotografía. */
+export async function listarVehiculosAgenda(automotoraId: string) {
+  const { data, error } = await supabase
+    .from("crm_vehiculos")
+    .select("id,cliente_id,patente,marca,modelo,anio")
+    .eq("automotora_id", automotoraId)
+    .order("creado_en", { ascending: false });
+  if (error) fallar(error);
+  return (data ?? []) as Pick<VehiculoBase, "id" | "cliente_id" | "patente" | "marca" | "modelo" | "anio">[];
+}
+
+export async function crearSesion(automotoraId: string, datos: DatosSesion) {
+  const { error } = await supabase.from("crm_sesiones_fotos").insert({ ...datos, automotora_id: automotoraId });
+  if (error) fallar(error);
+}
+
+export async function actualizarSesion(id: string, datos: DatosSesion) {
+  const { error } = await supabase.from("crm_sesiones_fotos").update(datos).eq("id", id);
+  if (error) fallar(error);
+}
+
+export async function cambiarEstadoSesion(id: string, estado: EstadoSesion) {
+  const { error } = await supabase.from("crm_sesiones_fotos").update({ estado }).eq("id", id);
+  if (error) fallar(error);
+}
+
+export async function borrarSesion(id: string) {
+  const { error } = await supabase.from("crm_sesiones_fotos").delete().eq("id", id);
+  if (error) fallar(error);
+}
+
+/** Alta de una consignación: reutiliza el vehículo si la patente ya existe con el mismo dueño. */
+export async function crearConsignacion(automotoraId: string, d: DatosConsignacion, hoy: string) {
+  const { data: existente, error: e1 } = await supabase
+    .from("crm_vehiculos")
+    .select("id,cliente_id")
+    .eq("automotora_id", automotoraId)
+    .eq("patente", d.patente)
+    .maybeSingle();
+  if (e1) fallar(e1);
+
+  let vehiculoId: string;
+  if (existente) {
+    if (existente.cliente_id !== d.cliente_id) throw new ErrorCRM("Esa patente ya está registrada con otro dueño.");
+    vehiculoId = existente.id as string;
+  } else {
+    const { data, error } = await supabase
+      .from("crm_vehiculos")
+      .insert({
+        automotora_id: automotoraId,
+        cliente_id: d.cliente_id,
+        patente: d.patente,
+        marca: d.marca,
+        modelo: d.modelo,
+        anio: d.anio,
+        km: d.km,
+        propietario_origen: "usuario",
+      })
+      .select("id")
+      .single();
+    if (error) fallar(error);
+    vehiculoId = (data as { id: string }).id;
+  }
+
+  const { error } = await supabase.from("crm_consignaciones").insert({
+    automotora_id: automotoraId,
+    vehiculo_id: vehiculoId,
+    propietario_id: d.cliente_id,
+    estado: "activa",
+    precio_solicitado: d.precio_solicitado,
+    precio_minimo: d.precio_minimo,
+    comision_tipo: d.comision_tipo,
+    comision_valor: d.comision_valor,
+    observaciones: d.observaciones,
+    inicio_en: hoy,
+  });
   if (error) fallar(error);
 }

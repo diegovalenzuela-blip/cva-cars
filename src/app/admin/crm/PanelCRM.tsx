@@ -2,13 +2,16 @@
 
 import "./crm.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { SelectorEtapa } from "./Campos";
+import { ResumenVenta, SelectorEtapa } from "./Campos";
+import type { DatosVenta } from "./venta";
 import { actualizarOportunidad, cargarBaseImportacion, cargarCRM, ErrorCRM } from "./datos";
 import type { BaseCRM } from "./importador/coincidencias";
+import AgendaFotos from "./AgendaFotos";
 import SolicitudesEvaluacion from "./SolicitudesEvaluacion";
 import { ESTADOS_CONSIGNACION, nombreVehiculo, SelectorConsignacion } from "./VehiculosCliente";
 import FichaCliente from "./FichaCliente";
 import FormContacto from "./FormContacto";
+import FormConsignacion from "./FormConsignacion";
 import {
   aCSV,
   enlaceWhatsApp,
@@ -28,10 +31,10 @@ import {
   type Oportunidad,
 } from "./tipos";
 
-type Vista = "hoy" | "solicitudes" | "oportunidades" | "consignaciones" | "clientes";
+type Vista = "hoy" | "solicitudes" | "oportunidades" | "consignaciones" | "clientes" | "fotos";
 type Modo = { tipo: "lista" } | { tipo: "nuevo" } | { tipo: "ficha"; id: string };
 
-const VISTAS: [Vista, string][] = [["hoy", "Seguimiento"], ["solicitudes", "Solicitudes"], ["oportunidades", "Oportunidades"], ["consignaciones", "Consignaciones"], ["clientes", "Clientes"]];
+const VISTAS: [Vista, string][] = [["hoy", "Seguimiento"], ["solicitudes", "Solicitudes"], ["oportunidades", "Oportunidades"], ["consignaciones", "Consignaciones"], ["clientes", "Clientes"], ["fotos", "Fotos"]];
 
 export default function PanelCRM({
   automotoraId,
@@ -57,6 +60,7 @@ export default function PanelCRM({
   const [ocupada, setOcupada] = useState<string | null>(null);
   const [base, setBase] = useState<BaseCRM | null>(null);
   const [estadoConsignacion, setEstadoConsignacion] = useState("vigentes");
+  const [nuevaConsignacion, setNuevaConsignacion] = useState(false);
 
   const recargar = useCallback(async () => {
     if (!automotoraId) return;
@@ -114,10 +118,10 @@ export default function PanelCRM({
   });
   const clientesFiltrados = clientes.filter(coincide);
 
-  async function cambiarEtapa(o: Oportunidad, nueva: Etapa, motivo: string | null) {
+  async function cambiarEtapa(o: Oportunidad, nueva: Etapa, motivo: string | null, venta?: DatosVenta | null) {
     setOcupada(o.id);
     try {
-      await actualizarOportunidad(o.id, { etapa: nueva, motivo_perdida: motivo });
+      await actualizarOportunidad(o.id, { etapa: nueva, motivo_perdida: motivo, ...(venta ?? {}) });
       avisar("Etapa actualizada: " + nombreEtapa(nueva) + ".");
       await recargar();
       const auto = autos.find((a) => a.id === o.auto_id);
@@ -203,6 +207,7 @@ export default function PanelCRM({
             {nombreEtapa(o.etapa)} · {nombreCanal(o.canal)}{o.presupuesto ? " · " + plata(o.presupuesto) : ""}
           </p>
           {o.motivo_perdida && <p className="ap-auto-datos">Motivo: {o.motivo_perdida}</p>}
+          {o.etapa === "vendido" && <ResumenVenta o={o} />}
           {estaAbierta(o) && (
             <p className={"crm-proxima" + (o.proxima_fecha ? "" : " falta")}>
               {o.proxima_fecha
@@ -216,7 +221,7 @@ export default function PanelCRM({
             key={o.etapa}
             oportunidad={o}
             ocupado={ocupada === o.id}
-            cambiar={(e, m) => cambiarEtapa(o, e, m)}
+            cambiar={(e, m, v) => cambiarEtapa(o, e, m, v)}
           />
           <div className="ap-botones">
             {wa && <a className="ap-b principal" href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
@@ -339,11 +344,32 @@ export default function PanelCRM({
               recargarCRM={recargar}
               abrirFicha={(id) => setModo({ tipo: "ficha", id })}
             />
+          ) : vista === "fotos" && automotoraId ? (
+            <AgendaFotos
+              automotoraId={automotoraId}
+              clientes={clientes}
+              avisar={avisar}
+              abrirFicha={(id) => setModo({ tipo: "ficha", id })}
+            />
           ) : vista === "consignaciones" ? (
             !base ? (
               <div className="ap-vacio"><p>Las consignaciones estarán disponibles cuando se active el importador.</p></div>
             ) : (
               <>
+                {nuevaConsignacion && automotoraId ? (
+                  <FormConsignacion
+                    automotoraId={automotoraId}
+                    clientes={clientes}
+                    avisar={avisar}
+                    cerrar={() => setNuevaConsignacion(false)}
+                    guardado={async () => {
+                      setNuevaConsignacion(false);
+                      await recargar();
+                    }}
+                  />
+                ) : (
+                  <button type="button" className="btn fill" onClick={() => setNuevaConsignacion(true)}>+ Nueva consignación</button>
+                )}
                 <button type="button" className="ap-b crm-respaldo" onClick={exportarConsignaciones} disabled={!base.consignaciones.length}>
                   Descargar consignaciones (CSV)
                 </button>
