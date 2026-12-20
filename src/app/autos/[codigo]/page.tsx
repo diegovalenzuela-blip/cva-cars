@@ -31,12 +31,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!auto) return { title: "Auto no disponible | Chillán Vende Autos", robots: { index: false } };
   const titulo = auto.marca + " " + auto.modelo + (auto.version ? " " + auto.version : "");
   const km = auto.km ? ", " + auto.km.toLocaleString("es-CL") + " km" : "";
+  const lugar = auto.ubicacion?.trim() || "Chillán";
+  const region = lugar === "Chillán" ? ", Ñuble" : "";
   const descripcion =
-    titulo + " " + auto.anio + km + " en venta en Chillán, Ñuble. Precio $" +
+    titulo + " " + auto.anio + km + " en venta en " + lugar + region + ". Precio $" +
     auto.precio.toLocaleString("es-CL") + ". Mira fotos y detalles, y consulta por WhatsApp.";
   const ruta = "/autos/" + encodeURIComponent(auto.codigo);
   return {
-    title: titulo + " " + auto.anio + " usado en Chillán | Chillán Vende Autos",
+    title: titulo + " " + auto.anio + " usado en " + lugar + " | Chillán Vende Autos",
     description: descripcion,
     alternates: { canonical: ruta },
     // Al compartir el link de un auto se ve la foto del auto, no el logo.
