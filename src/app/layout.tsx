@@ -9,6 +9,7 @@ import TikTokFlotante from "@/components/TikTokFlotante";
 import { JsonLd, automotora } from "@/lib/seo";
 import Suscripcion from "@/components/Suscripcion";
 import PiePagina from "@/components/PiePagina";
+import PixelMeta from "@/components/PixelMeta";
 
 const oswald = Oswald({ subsets: ["latin"], weight: ["500", "700"], display: "swap", variable: "--f-titulo" });
 const archivo = Archivo({ subsets: ["latin"], weight: ["400", "600"], display: "swap", variable: "--f-texto" });
@@ -19,6 +20,8 @@ const archivo = Archivo({ subsets: ["latin"], weight: ["400", "600"], display: "
 // de que la página ya es interactiva, para no hacerla más lenta. Las visitas al
 // cambiar de página sin recargar las registra GA4 solo ("Medición mejorada").
 const GA_ID = "G-HJNYPKHK2D";
+// Píxel de Meta (cuenta publicitaria de Chillán Vende Autos). Los eventos los envía PixelMeta.
+const PIXEL_ID = "1658146112730849";
 
 const TITULO = "Autos y camionetas usados en Chillán | Chillán Vende Autos";
 const DESCRIPCION =
@@ -73,6 +76,11 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', '${GA_ID}');`}
         </Script>
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${PIXEL_ID}');`}
+        </Script>
+        <PixelMeta />
       </body>
     </html>
   );
