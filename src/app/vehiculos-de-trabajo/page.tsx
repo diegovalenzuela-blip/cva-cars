@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import CatalogoCliente from "../catalogo/CatalogoCliente";
 import { getAutosPublicos } from "@/lib/autos";
+import VehiculosPartnerChile from "@/components/VehiculosPartnerChile";
 import { JsonLd, catalogoJson } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -25,6 +26,7 @@ export default async function VehiculosTrabajoPage() {
         filtrosAvanzados
         textoVacio="Estamos preparando nuevos vehículos de trabajo. Escríbenos y te contamos qué tenemos disponible."
       />
+      <VehiculosPartnerChile />
     </>
   );
 }

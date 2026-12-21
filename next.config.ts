@@ -60,6 +60,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      // Fotos de Partner Chile (colaboración): se piden desde el servidor y se sirven optimizadas desde aquí.
+      { protocol: "https", hostname: "www.peugeotpartnerchile.cl", pathname: "/_s/storage/v1/object/public/**" },
       supabase
         ? {
             protocol: supabase.protocol.replace(":", "") as "http" | "https",
