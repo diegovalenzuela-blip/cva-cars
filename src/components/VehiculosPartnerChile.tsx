@@ -36,8 +36,9 @@ async function cargar(): Promise<VehiculoPartner[]> {
 export default async function VehiculosPartnerChile() {
   const vehiculos = await cargar();
   if (vehiculos.length === 0) return null;
+  // El catálogo de arriba deja un colchón inferior grande (para la barra de WhatsApp); se compensa para que la sección quede junto a él.
   return (
-    <section className="det catalogo-fondo" aria-labelledby="partner-chile-titulo">
+    <section className="det" style={{ marginTop: -56, paddingTop: 0 }} aria-labelledby="partner-chile-titulo">
       <div className="catalogo-contenido">
         <h2 id="partner-chile-titulo">Publicados en Partner Chile</h2>
         <p className="sub">Vehículos de trabajo de nuestros socios de Partner Chile. Habla directo con el vendedor en su sitio.</p>
