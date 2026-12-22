@@ -16,6 +16,12 @@ export const VIDEOS: VideoDato[] = [
   { src: "/videos/video3.mp4", avance: "/videos/video3-avance.mp4", poster: "/videos/video3.jpg", codigo: "CV-0003" },
 ];
 
+export const CORREO = "chillanvendeautos26@gmail.com";
+
+export function correo(asunto: string, texto: string) {
+  return "mailto:" + CORREO + "?subject=" + encodeURIComponent(asunto) + "&body=" + encodeURIComponent(texto);
+}
+
 export function wa(texto: string) {
   return "https://wa.me/" + TEL + "?text=" + encodeURIComponent(texto);
 }

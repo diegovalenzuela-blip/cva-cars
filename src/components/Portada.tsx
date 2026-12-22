@@ -2,6 +2,7 @@
 
 import "./destacados.css";
 import "./portada.css";
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { wa } from "@/lib/datos";
@@ -47,14 +48,13 @@ export default function Portada({
         <header className="hero por">
           <div className="por-texto">
             <h1 className="por-titulo">
+              {/* El espacio entre palabras va en el texto para que Google no las lea pegadas. */}
               {PALABRAS.map((p, i) => (
-                <span
-                  key={p + i}
-                  className={"pal" + (p === "Chillán" ? " rojo" : "")}
-                  style={{ animationDelay: i * 0.06 + "s" }}
-                >
-                  {p}
-                </span>
+                <Fragment key={p + i}>
+                  <span className={"pal" + (p === "Chillán" ? " rojo" : "")} style={{ animationDelay: i * 0.06 + "s" }}>
+                    {p}
+                  </span>{" "}
+                </Fragment>
               ))}
             </h1>
             <span className="por-linea" aria-hidden="true" />

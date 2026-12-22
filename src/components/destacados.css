@@ -7,7 +7,7 @@
 /* ===== Portada ===== */
 .por { position: relative; isolation: isolate; }
 .por::before { content: ""; position: absolute; inset: -12% 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 72% 42%, rgba(200, 55, 45, .24), transparent 58%); }
-.por .pal { display: inline-block; margin-right: .26em; }
+.por .pal { display: inline-block; margin-right: .05em; }
 .por .pal.rojo { color: var(--rojo); }
 .por-linea { display: block; width: 120px; height: 4px; background: var(--rojo); margin-top: 14px; transform-origin: left; }
 .por-logo { position: relative; justify-self: center; width: 100%; max-width: 520px; }
