@@ -3,6 +3,7 @@ import { enOferta, porcentajeOferta } from "@/lib/oferta";
 import Portada from "@/components/Portada";
 import VideosDestacados from "@/components/VideosDestacados";
 import Vitrina from "@/components/Vitrina";
+import EnlacesMarcas from "@/components/EnlacesMarcas";
 import VendeTuAuto from "@/components/VendeTuAuto";
 import PreguntasFrecuentes from "@/components/PreguntasFrecuentes";
 import DondeEstamos from "@/components/DondeEstamos";
@@ -91,6 +92,7 @@ export default async function Home() {
       <VendeTuAuto fotosFondo={fotosFondo} />
       <PreguntasFrecuentes />
       <DondeEstamos banner={fotosFondo[2] ?? fotosFondo[0] ?? ""} />
+      <EnlacesMarcas autos={generales} />
       </main>
 
     </>

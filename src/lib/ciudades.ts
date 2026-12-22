@@ -26,3 +26,16 @@ export function slugMarca(marca: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
+
+// Marcas que hay a la venta, de la que más autos tiene a la que menos.
+export function marcasEnVenta(autos: { marca: string }[]) {
+  const marcas = new Map<string, { slug: string; nombre: string; cantidad: number }>();
+  for (const { marca } of autos) {
+    const slug = slugMarca(marca);
+    if (!slug) continue;
+    const m = marcas.get(slug);
+    if (m) m.cantidad++;
+    else marcas.set(slug, { slug, nombre: marca.trim(), cantidad: 1 });
+  }
+  return [...marcas.values()].sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre));
+}
