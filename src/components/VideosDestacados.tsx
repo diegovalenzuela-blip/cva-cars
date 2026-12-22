@@ -4,6 +4,7 @@ import "./destacados.css";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TIKTOK, wa } from "@/lib/datos";
+import { waAuto } from "@/lib/wa-auto";
 import Aparece from "./Aparece";
 
 export type AutoDeVideo = { codigo: string; nombre: string; precio: number; reservado: boolean };
@@ -146,7 +147,7 @@ function Tarjeta({
           <Link className="fill" href={auto ? "/autos/" + auto.codigo : "/catalogo"}>
             {auto ? "Ver ficha" : "Ver catálogo"}
           </Link>
-          <a href={wa(texto)} target="_blank" rel="noopener noreferrer">
+          <a href={auto ? waAuto(texto, auto.codigo) : wa(texto)} target="_blank" rel="noopener noreferrer">
             WhatsApp
           </a>
         </div>
