@@ -7,9 +7,10 @@ import { JsonLd, catalogoJson } from "@/lib/seo";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Vehículos de trabajo en Chillán | Chillán Vende Autos",
+  title: "Camionetas y vehículos de trabajo usados en Chillán | Chillán Vende Autos",
   description:
-    "Camionetas, furgones y vehículos comerciales usados en Chillán y Ñuble: filtra por marca, modelo, año, precio y kilometraje.",
+    "Camionetas de trabajo, furgones y vehículos comerciales usados en Chillán y Ñuble. Fotos reales, precio claro y mantenciones informadas. Recibimos tu auto en parte de pago.",
+  keywords: ["camionetas de trabajo Chillán","vehículos de trabajo Chillán","camionetas usadas Chillán","furgones usados Chillán","vehículos comerciales Ñuble"],
   alternates: { canonical: "/vehiculos-de-trabajo" },
 };
 
@@ -21,8 +22,8 @@ export default async function VehiculosTrabajoPage() {
       <JsonLd datos={catalogoJson(autos, "Vehículos de trabajo en venta en Chillán")} />
       <CatalogoCliente
         autosInicial={autos}
-        titulo="Vehículos de trabajo"
-        bajada="Camionetas, furgones y vehículos comerciales para tu negocio."
+        titulo="Camionetas y vehículos de trabajo en Chillán"
+        bajada="Camionetas, furgones y vehículos comerciales usados, con fotos reales y precio claro."
         filtrosAvanzados
         textoVacio="Estamos preparando nuevos vehículos de trabajo. Escríbenos y te contamos qué tenemos disponible."
       />
