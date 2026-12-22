@@ -1,0 +1,29 @@
+.guia-hero { position: relative; isolation: isolate; padding: 120px 0 56px; text-align: center; overflow: hidden; background:
+  radial-gradient(ellipse at 50% 0%, rgba(200, 55, 45, .32), transparent 65%),
+  radial-gradient(ellipse at 90% 100%, rgba(139, 90, 43, .28), transparent 60%), var(--bg); }
+.guia-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: linear-gradient(90deg, transparent, var(--rojo), var(--bronce), transparent); }
+.guia-chip { display: inline-block; padding: 6px 16px; border: 1px solid var(--bronce); border-radius: 99px; font: 700 .8rem var(--f-titulo), sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #ffd28a; }
+.guia-hero h1 { max-width: 20ch; margin: 18px auto 14px; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.05; }
+.guia-hero h1 em { font-style: normal; color: var(--rojo-texto); }
+.guia-hero p { max-width: 54ch; margin: 0 auto 18px; font-size: 1.1rem; opacity: .9; }
+.guia-meta { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; font-size: .9rem; opacity: .75; }
+.guia-cuerpo { max-width: 860px; margin: 0 auto; padding: 44px 20px 70px; }
+.guia-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.guia-paso { position: relative; display: grid; grid-template-columns: 52px 1fr; gap: 16px; padding: 20px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; background: rgba(255, 255, 255, .03); transition: border-color .2s, transform .2s; }
+.guia-paso:hover { border-color: var(--bronce); transform: translateY(-2px); }
+.guia-num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--rojo), var(--bronce)); font: 800 1.2rem var(--f-titulo), sans-serif; color: #fff; }
+.guia-paso h2 { margin: 0 0 4px; padding: 0; border: 0; font-size: 1.15rem; }
+.guia-paso h2::after, .guia-paso h2::before { display: none; }
+.guia-q { margin: 0 0 4px; font-weight: 700; font-size: 1.05rem; line-height: 1.4; }
+.guia-d { margin: 0; line-height: 1.55; opacity: .8; font-size: .97rem; }
+.guia-lista { margin: 36px 0 0; padding: 24px; border-radius: 14px; border: 1px solid var(--bronce); background: rgba(139, 90, 43, .08); }
+.guia-lista h2 { margin: 0 0 14px; font-size: 1.25rem; }
+.guia-lista ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.guia-lista li { display: flex; gap: 10px; line-height: 1.5; }
+.guia-lista li::before { content: "✓"; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--rojo); color: #fff; font-size: .8rem; font-weight: 700; }
+.guia-cta { margin-top: 36px; padding: 32px 22px; text-align: center; border-radius: 16px; background: linear-gradient(135deg, rgba(200, 55, 45, .22), rgba(139, 90, 43, .22)); border: 1px solid rgba(255, 255, 255, .12); }
+.guia-cta h2 { margin: 0 0 10px; padding: 0; border: 0; font-size: 1.4rem; }
+.guia-cta p { max-width: 50ch; margin: 0 auto 18px; line-height: 1.6; }
+.guia-enlaces { margin-top: 18px; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; font-size: .95rem; }
+.guia-enlaces a { text-decoration: underline; }
+@media (max-width: 520px) { .guia-paso { grid-template-columns: 1fr; } }

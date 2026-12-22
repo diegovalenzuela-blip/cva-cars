@@ -21,6 +21,7 @@ export default function PiePagina() {
           <Link href="/catalogo">Catálogo</Link>
           <Link href="/vehiculos-de-trabajo">Vehículos de trabajo</Link>
           <Link href="/consignacion">Vende tu auto</Link>
+          <Link href="/guias/que-revisar-antes-de-comprar-un-auto-usado">Guía para comprar</Link>
           <Link href="/contacto">Contacto</Link>
         </nav>
         <nav aria-label="Redes sociales">
