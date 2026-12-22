@@ -15,6 +15,11 @@ async function autosDeMarca(slug: string) {
   return { autos, marca: autos[0]?.marca ?? "" };
 }
 
+export async function generateStaticParams() {
+  const autos = await getAutosPublicos("general");
+  return Array.from(new Set(autos.map((a) => slugMarca(a.marca)))).filter(Boolean).map((marca) => ({ marca }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).marca;
   const { autos, marca } = await autosDeMarca(slug);
