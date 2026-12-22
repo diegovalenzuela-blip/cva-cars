@@ -2,14 +2,14 @@
 export type Ciudad = { slug: string; nombre: string; region: string; tiempo: string };
 
 export const CIUDADES: Ciudad[] = [
-  { slug: "concepcion", nombre: "Concepción", region: "región del Biobío", tiempo: "1 h 30 min" },
-  { slug: "los-angeles", nombre: "Los Ángeles", region: "región del Biobío", tiempo: "1 h 15 min" },
+  { slug: "concepcion", nombre: "Concepción", region: "región del Biobío", tiempo: "1 h 20 min" },
+  { slug: "los-angeles", nombre: "Los Ángeles", region: "región del Biobío", tiempo: "1 h 20 min" },
   { slug: "temuco", nombre: "Temuco", region: "región de La Araucanía", tiempo: "3 h" },
-  { slug: "talca", nombre: "Talca", region: "región del Maule", tiempo: "2 h" },
+  { slug: "talca", nombre: "Talca", region: "región del Maule", tiempo: "1 h 40 min" },
   { slug: "san-carlos", nombre: "San Carlos", region: "región de Ñuble", tiempo: "30 min" },
-  { slug: "bulnes", nombre: "Bulnes", region: "región de Ñuble", tiempo: "20 min" },
+  { slug: "bulnes", nombre: "Bulnes", region: "región de Ñuble", tiempo: "30 min" },
   { slug: "quillon", nombre: "Quillón", region: "región de Ñuble", tiempo: "40 min" },
-  { slug: "yungay", nombre: "Yungay", region: "región de Ñuble", tiempo: "45 min" },
+  { slug: "yungay", nombre: "Yungay", region: "región de Ñuble", tiempo: "1 h 15 min" },
 ];
 
 export function ciudadPorSlug(slug: string) {
