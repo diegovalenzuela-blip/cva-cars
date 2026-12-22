@@ -14,6 +14,7 @@ import type {
   TipoActividad,
 } from "./tipos";
 import type { DatosVenta } from "./venta";
+import type { AutoDifusion } from "./difusion";
 import type { DatosConsignacion } from "./consignacion";
 
 import type { BaseCRM, ClienteBase, ConsignacionBase, DocumentoBase, VehiculoBase } from "./importador/coincidencias";
@@ -126,6 +127,43 @@ export async function cargarAutosCRM(automotoraId: string) {
       .range(desde, desde + POR_PAGINA - 1);
     if (error) fallar(error);
     autos.push(...((data ?? []) as AutoCRM[]));
+    if (!data || data.length < POR_PAGINA) return autos;
+  }
+}
+
+/** Autos con los datos que se usan para publicar y para detectar los que no se mueven. */
+export async function cargarAutosDifusion(automotoraId: string): Promise<AutoDifusion[]> {
+  const autos: AutoDifusion[] = [];
+  const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v : null);
+  const numero = (v: unknown) => (v !== null && v !== undefined && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
+  for (let desde = 0; ; desde += POR_PAGINA) {
+    const { data, error } = await supabase
+      .from("autos")
+      .select("*")
+      .eq("automotora_id", automotoraId)
+      .order("creado_en", { ascending: false })
+      .order("id")
+      .range(desde, desde + POR_PAGINA - 1);
+    if (error) fallar(error);
+    for (const a of (data ?? []) as Record<string, unknown>[]) {
+      autos.push({
+        id: String(a.id),
+        codigo: String(a.codigo),
+        marca: String(a.marca),
+        modelo: String(a.modelo),
+        version: texto(a.version),
+        anio: Number(a.anio),
+        km: numero(a.km),
+        precio: Number(a.precio),
+        precio_antes: numero(a.precio_antes),
+        estado: String(a.estado),
+        ubicacion: texto(a.ubicacion),
+        creado_en: texto(a.creado_en),
+        acepta_parte_pago: a.acepta_parte_pago === true,
+        precio_negociable: a.precio_negociable === true,
+        fotos: Array.isArray(a.fotos) ? a.fotos.length : 0,
+      });
+    }
     if (!data || data.length < POR_PAGINA) return autos;
   }
 }

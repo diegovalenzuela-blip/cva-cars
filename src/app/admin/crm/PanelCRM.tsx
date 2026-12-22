@@ -4,7 +4,10 @@ import "./crm.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ResumenVenta, SelectorEtapa } from "./Campos";
 import type { DatosVenta } from "./venta";
-import { actualizarOportunidad, cargarBaseImportacion, cargarCRM, ErrorCRM } from "./datos";
+import { actualizarOportunidad, cargarAutosDifusion, cargarBaseImportacion, cargarCRM, ErrorCRM } from "./datos";
+import AutosDifusion from "./AutosDifusion";
+import { autosSinMovimiento, DIAS_SIN_MOVIMIENTO, resumenOrigen, type AutoDifusion } from "./difusion";
+import { armarMensaje, enlaceMensaje, PLANTILLAS, plantillaSugerida } from "./mensajes";
 import type { BaseCRM } from "./importador/coincidencias";
 import AgendaFotos from "./AgendaFotos";
 import SolicitudesEvaluacion from "./SolicitudesEvaluacion";
@@ -31,10 +34,10 @@ import {
   type Oportunidad,
 } from "./tipos";
 
-type Vista = "hoy" | "solicitudes" | "oportunidades" | "consignaciones" | "clientes" | "fotos";
+type Vista = "hoy" | "solicitudes" | "oportunidades" | "consignaciones" | "autos" | "clientes" | "fotos";
 type Modo = { tipo: "lista" } | { tipo: "nuevo" } | { tipo: "ficha"; id: string };
 
-const VISTAS: [Vista, string][] = [["hoy", "Seguimiento"], ["solicitudes", "Solicitudes"], ["oportunidades", "Oportunidades"], ["consignaciones", "Consignaciones"], ["clientes", "Clientes"], ["fotos", "Fotos"]];
+const VISTAS: [Vista, string][] = [["hoy", "Seguimiento"], ["solicitudes", "Solicitudes"], ["oportunidades", "Oportunidades"], ["consignaciones", "Consignaciones"], ["autos", "Autos"], ["clientes", "Clientes"], ["fotos", "Fotos"]];
 
 export default function PanelCRM({
   automotoraId,
@@ -61,6 +64,9 @@ export default function PanelCRM({
   const [base, setBase] = useState<BaseCRM | null>(null);
   const [estadoConsignacion, setEstadoConsignacion] = useState("vigentes");
   const [nuevaConsignacion, setNuevaConsignacion] = useState(false);
+  const [autosDif, setAutosDif] = useState<AutoDifusion[] | null>(null);
+  const [soloEstancados, setSoloEstancados] = useState(false);
+  const [periodoOrigen, setPeriodoOrigen] = useState("30");
 
   const recargar = useCallback(async () => {
     if (!automotoraId) return;
@@ -68,6 +74,7 @@ export default function PanelCRM({
       const datos = await cargarCRM(automotoraId);
       // Vehículos y consignaciones son opcionales hasta activar sus tablas.
       setBase(await cargarBaseImportacion(automotoraId).catch(() => null));
+      setAutosDif(await cargarAutosDifusion(automotoraId).catch(() => null));
       setClientes(datos.clientes);
       setOportunidades(datos.oportunidades);
       setHoy(hoyISO());
@@ -97,6 +104,15 @@ export default function PanelCRM({
       proximas: abiertas.filter((o) => o.proxima_fecha && o.proxima_fecha > hoy).sort(porFecha).slice(0, 10),
     };
   }, [abiertas, hoy]);
+
+  const estancados = useMemo(
+    () => autosSinMovimiento((autosDif ?? []).filter((a) => a.estado === "disponible"), oportunidades, hoy),
+    [autosDif, oportunidades, hoy]
+  );
+  const origen = useMemo(
+    () => resumenOrigen(oportunidades, periodoOrigen === "todo" ? "0000-01-01" : sumarDias(hoy, -Number(periodoOrigen))),
+    [oportunidades, hoy, periodoOrigen]
+  );
 
   const vendidasMes = oportunidades.filter(
     (o) => o.etapa === "vendido" && o.cerrado_en && fechaLocal(o.cerrado_en).slice(0, 7) === hoy.slice(0, 7)
@@ -196,7 +212,7 @@ export default function PanelCRM({
   function tarjeta(o: Oportunidad) {
     const c = clientePorId.get(o.cliente_id);
     if (!c) return null;
-    const wa = enlaceWhatsApp(c, o);
+    const wa = enlaceMensaje(c, armarMensaje(plantillaSugerida(o), c, o));
     const atrasada = estaAbierta(o) && !!o.proxima_fecha && o.proxima_fecha < hoy;
     return (
       <article className={"crm-tarjeta" + (atrasada ? " atrasada" : "")}>
@@ -227,6 +243,16 @@ export default function PanelCRM({
             {wa && <a className="ap-b principal" href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
             {c.telefono && <a className="ap-b" href={"tel:" + c.telefono}>Llamar</a>}
             <button type="button" className="ap-b" onClick={() => setModo({ tipo: "ficha", id: c.id })}>Ficha</button>
+            {c.telefono && (
+              <details className="crm-mensajes">
+                <summary className="ap-b">Otros mensajes</summary>
+                <div>
+                  {PLANTILLAS.map((p) => (
+                    <a key={p.v} href={enlaceMensaje(c, armarMensaje(p.v, c, o)) ?? undefined} target="_blank" rel="noreferrer">{p.t}</a>
+                  ))}
+                </div>
+              </details>
+            )}
             {estaAbierta(o) && o.proxima_fecha && o.proxima_fecha <= hoy && (
               <button type="button" className="ap-b" disabled={ocupada === o.id} onClick={() => posponer(o)}>Mañana</button>
             )}
@@ -317,7 +343,7 @@ export default function PanelCRM({
 
           <div className="crm-vistas" role="group" aria-label="Vista del CRM">
             {VISTAS.map(([v, t]) => (
-              <button key={v} type="button" className={"ap-b" + (vista === v ? " activo" : "")} aria-pressed={vista === v} onClick={() => setVista(v)}>
+              <button key={v} type="button" className={"ap-b" + (vista === v ? " activo" : "")} aria-pressed={vista === v} onClick={() => { setSoloEstancados(false); setVista(v); }}>
                 {t}
               </button>
             ))}
@@ -326,16 +352,55 @@ export default function PanelCRM({
           {cargando ? (
             <p className="ap-conteo">Cargando…</p>
           ) : vista === "hoy" ? (
-            abiertas.length === 0 ? (
-              <div className="ap-vacio"><p>Todavía no hay oportunidades abiertas. Agrega tu primer contacto para empezar.</p></div>
-            ) : (
-              <>
-                {grupo("Atrasados", seguimiento.atrasadas)}
-                {grupo("Para hoy", seguimiento.paraHoy)}
-                {grupo("Sin próxima acción", seguimiento.sinFecha)}
-                {grupo("Próximos", seguimiento.proximas)}
-              </>
-            )
+            <>
+              {estancados.length > 0 && (
+                <div className="crm-aviso">
+                  <p>
+                    <b>{estancados.length === 1 ? "1 auto lleva" : estancados.length + " autos llevan"} {DIAS_SIN_MOVIMIENTO}+ días sin movimiento.</b>{" "}
+                    Revisa precio, fotos o publícalos de nuevo.
+                  </p>
+                  <button type="button" className="ap-b principal" onClick={() => { setSoloEstancados(true); setVista("autos"); }}>Ver autos</button>
+                </div>
+              )}
+              {abiertas.length === 0 ? (
+                <div className="ap-vacio"><p>Todavía no hay oportunidades abiertas. Agrega tu primer contacto para empezar.</p></div>
+              ) : (
+                <>
+                  {grupo("Contactar ya (atrasados)", seguimiento.atrasadas)}
+                  {grupo("Contactar hoy", seguimiento.paraHoy)}
+                  {grupo("Sin próxima acción", seguimiento.sinFecha)}
+                  {grupo("Próximos", seguimiento.proximas)}
+                </>
+              )}
+              {oportunidades.length > 0 && (
+                <div className="crm-grupo crm-origen">
+                  <div className="crm-sub">
+                    <h3>¿De dónde llegan los interesados?</h3>
+                    <label className="crm-filtro">
+                      <span className="ap-oculto">Período</span>
+                      <select value={periodoOrigen} onChange={(e) => setPeriodoOrigen(e.target.value)}>
+                        <option value="30">Últimos 30 días</option>
+                        <option value="90">Últimos 90 días</option>
+                        <option value="todo">Todo el tiempo</option>
+                      </select>
+                    </label>
+                  </div>
+                  {origen.length === 0 ? (
+                    <p className="ap-ref">No hay interesados en este período.</p>
+                  ) : (
+                    <table className="crm-tabla">
+                      <thead><tr><th>Canal</th><th>Interesados</th><th>Abiertos</th><th>Vendidos</th></tr></thead>
+                      <tbody>
+                        {origen.map((f) => (
+                          <tr key={f.canal}><td>{nombreCanal(f.canal)}</td><td>{f.interesados}</td><td>{f.abiertas}</td><td>{f.vendidos}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                  <p className="ap-ref">Al anotar cada contacto elige cómo llegó (Instagram, Marketplace, página…). Así sabrás dónde conviene publicar más.</p>
+                </div>
+              )}
+            </>
           ) : vista === "solicitudes" && automotoraId ? (
             <SolicitudesEvaluacion
               automotoraId={automotoraId}
@@ -344,6 +409,8 @@ export default function PanelCRM({
               recargarCRM={recargar}
               abrirFicha={(id) => setModo({ tipo: "ficha", id })}
             />
+          ) : vista === "autos" ? (
+            <AutosDifusion autos={autosDif} oportunidades={oportunidades} hoy={hoy} avisar={avisar} soloEstancados={soloEstancados} />
           ) : vista === "fotos" && automotoraId ? (
             <AgendaFotos
               automotoraId={automotoraId}
