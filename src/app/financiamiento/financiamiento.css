@@ -1,0 +1,25 @@
+.fin-hero { position: relative; isolation: isolate; padding: 120px 0 80px; overflow: hidden; text-align: center; background:
+  radial-gradient(ellipse at 50% 0%, rgba(200, 55, 45, .35), transparent 65%),
+  radial-gradient(ellipse at 90% 100%, rgba(139, 90, 43, .35), transparent 60%), var(--bg); }
+.fin-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: linear-gradient(90deg, transparent, var(--rojo), var(--bronce), transparent); }
+.fin-chip { display: inline-block; padding: 6px 16px; border: 1px solid var(--bronce); border-radius: 99px; font: 700 .85rem var(--f-titulo), sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #ffd28a; }
+.fin-hero h1 { max-width: 16ch; margin: 18px auto 14px; font-size: clamp(2.6rem, 8vw, 5.2rem); line-height: 1.02; }
+.fin-hero h1 em { font-style: normal; color: var(--rojo-texto); }
+.fin-hero p { max-width: 54ch; margin: 0 auto 28px; font-size: 1.15rem; }
+.fin-botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.fin-nota { margin: 22px auto 0; max-width: 60ch; font-size: .9rem; color: #c9bb88; }
+
+.fin-ventajas { padding: 70px 0 20px; }
+.fin-ventajas ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 28px 0 0; padding: 0; list-style: none; }
+.fin-ventajas li { padding: 26px 22px; background: var(--panel); border-top: 3px solid var(--rojo); }
+.fin-ventajas li b { display: block; margin-bottom: 6px; font: 700 1.35rem var(--f-titulo), sans-serif; text-transform: uppercase; }
+.fin-ventajas li span { font-size: 1.8rem; }
+.fin-ventajas li p { margin: 0; }
+
+.fin-cta { margin: 60px 0 0; padding: 64px 0; text-align: center; background: linear-gradient(135deg, var(--rojo), #8a2019); color: #fff; }
+.fin-cta .btn { background: #fff; color: #8a2019; border-color: #fff; }
+
+@media (max-width: 760px) {
+  .fin-hero { padding: 100px 0 60px; }
+  .fin-ventajas ul { grid-template-columns: 1fr; }
+}
