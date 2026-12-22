@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/vehiculos-de-trabajo",
     "/revision-tecnica",
     "/financiamiento",
+    "/guias/que-revisar-antes-de-comprar-un-auto-usado",
     "/nosotros",
     "/contacto",
     "/consignacion",
