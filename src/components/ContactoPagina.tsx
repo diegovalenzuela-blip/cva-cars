@@ -106,8 +106,8 @@ export default function ContactoPagina({ fotos }: { fotos: FotoFondo[] }) {
               <div className="cto-card">
                 <span className="cto-ic">{ICONO_PIN}</span>
                 <div>
-                  <h3>Zona</h3>
-                  <p>{DIRECCION}. Te mostramos el auto en el lugar que acordemos.</p>
+                  <h3>Dirección</h3>
+                  <p>{DIRECCION}. Coordina tu visita por WhatsApp antes de venir.</p>
                   <a className="btn" href={wa("Hola, quiero coordinar una visita.")}>Coordinar visita</a>
                 </div>
               </div>
