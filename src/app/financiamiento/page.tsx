@@ -1,4 +1,5 @@
 import "../revision-tecnica/revision.css";
+import "./financiamiento.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { wa } from "@/lib/datos";
@@ -21,19 +22,30 @@ const PASOS = [
 export default function Financiamiento() {
   return (
     <main className="rv">
-      <section className="rv-intro" style={{ paddingTop: 110 }}>
-        <div className="wrap" style={{ gridTemplateColumns: "1fr" }}>
-          <div>
-            <span className="rv-kicker">Financiamiento</span>
-            <h1 style={{ margin: "8px 0 14px" }}>Financiamiento para tu auto usado en Chillán</h1>
-            <p>
-              Tenemos financiamiento disponible para autos y camionetas usados. También puedes entregar tu auto en parte
-              de pago. Cotiza sin compromiso por WhatsApp.
-            </p>
-            <p className="rv-nota">La aprobación y las condiciones dependen de cada caso y de la evaluación correspondiente.</p>
-            <a className="btn fill" href={COTIZAR}>Cotizar por WhatsApp</a>{" "}
+      <section className="fin-hero">
+        <div className="wrap">
+          <span className="fin-chip">Financiamiento disponible</span>
+          <h1>Estrena tu auto <em>sin esperar</em></h1>
+          <p>
+            Autos y camionetas usados en Chillán con financiamiento. También recibimos tu auto en parte de pago.
+            Cotiza sin compromiso por WhatsApp.
+          </p>
+          <div className="fin-botones">
+            <a className="btn fill" href={COTIZAR}>Cotizar por WhatsApp</a>
             <Link className="btn" href="/catalogo">Ver catálogo</Link>
           </div>
+          <p className="fin-nota">La aprobación y las condiciones dependen de cada caso y de la evaluación correspondiente.</p>
+        </div>
+      </section>
+
+      <section className="fin-ventajas">
+        <div className="wrap">
+          <h2>Por qué comprar con nosotros</h2>
+          <ul>
+            <li><span aria-hidden="true">📸</span><b>Fotos reales</b><p>Ves el auto tal como es, sin sorpresas.</p></li>
+            <li><span aria-hidden="true">🏷️</span><b>Precio claro</b><p>Valores publicados y mantenciones informadas.</p></li>
+            <li><span aria-hidden="true">🔁</span><b>Parte de pago</b><p>Entrega tu auto actual y paga la diferencia.</p></li>
+          </ul>
         </div>
       </section>
 
@@ -52,7 +64,7 @@ export default function Financiamiento() {
         </div>
       </section>
 
-      <section className="rv-cta">
+      <section className="fin-cta">
         <div className="wrap">
           <h2>Cuéntanos qué auto buscas</h2>
           <a className="btn" href={COTIZAR}>Cotizar por WhatsApp</a>
