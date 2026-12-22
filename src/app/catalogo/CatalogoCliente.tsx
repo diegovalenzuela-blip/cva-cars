@@ -9,6 +9,7 @@ import { enOferta } from "@/lib/oferta";
 import { useEffect, useMemo, useState } from "react";
 import { wa } from "@/lib/datos";
 import { imgSrc, imgSrcSet } from "@/lib/img";
+import { PRESUPUESTOS } from "@/lib/presupuestos";
 
 type Auto = {
   id: string;
@@ -189,6 +190,28 @@ export default function CatalogoCliente({
               {t}
             </button>
           ))}
+        </div>
+      )}
+
+      {autos.length > POCOS && (
+        <div className="chips" role="group" aria-label="Presupuesto">
+          {PRESUPUESTOS.map((p) => {
+            const activo = min === p.min && max === p.max;
+            return (
+              <button
+                type="button"
+                key={p.nombre}
+                className={"chip" + (activo ? " on" : "")}
+                aria-pressed={activo}
+                onClick={() => {
+                  setMin(activo ? "" : p.min);
+                  setMax(activo ? "" : p.max);
+                }}
+              >
+                {p.nombre}
+              </button>
+            );
+          })}
         </div>
       )}
 
