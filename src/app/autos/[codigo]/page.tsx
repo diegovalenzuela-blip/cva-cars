@@ -16,6 +16,13 @@ export const revalidate = 60;
 
 type Props = { params: Promise<{ codigo: string }> };
 
+// Las fichas se preparan de antemano y se renuevan cada 60 s: la página abre rápido y la base de datos descansa.
+// Un auto nuevo, publicado después, se prepara la primera vez que alguien lo abre.
+export async function generateStaticParams() {
+  const autos = await getAutosPublicos();
+  return autos.map((a) => ({ codigo: a.codigo }));
+}
+
 // Un enlace roto como /autos/%E0%A4%A hacía caer la página: aquí se decodifica con cuidado.
 function decodificar(c: string): string {
   try {

@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const autos = await getAutosPublicos();
   const fichas: MetadataRoute.Sitemap = autos.map((a) => ({
     url: baseUrl + "/autos/" + encodeURIComponent(a.codigo),
-    lastModified: new Date(),
+    lastModified: a.actualizado ? new Date(a.actualizado) : new Date(),
     changeFrequency: "daily",
     priority: 0.8,
     images: a.fotos.slice(0, 1),

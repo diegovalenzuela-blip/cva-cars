@@ -21,6 +21,8 @@ export type AutoPublico = {
   catalogo: Catalogo;
   acepta_parte_pago: boolean;
   precio_negociable: boolean;
+  /** Última vez que se editó el auto; sirve para la fecha del sitemap. */
+  actualizado: string | null;
 };
 
 type Fila = {
@@ -41,6 +43,7 @@ type Fila = {
   catalogo?: string | null;
   acepta_parte_pago?: boolean | null;
   precio_negociable?: boolean | null;
+  actualizado_en?: string | null;
 };
 
 // Solo se aceptan fotos con enlace http(s). Nada que venga de la base de datos
@@ -68,6 +71,7 @@ function aPublico(a: Fila): AutoPublico {
     km: a.km ?? null,
     precio: a.precio,
     precio_antes: aPrecioAntes(a.precio_antes),
+    actualizado: a.actualizado_en ?? null,
     estado: a.estado,
     fotos: soloHttp(a.fotos),
     ubicacion: a.ubicacion ?? null,
@@ -167,6 +171,7 @@ export async function getAutoPorCodigo(codigo: string): Promise<AutoDetalle | nu
       catalogo: aCatalogo(a.catalogo),
       acepta_parte_pago: a.acepta_parte_pago === true,
       precio_negociable: a.precio_negociable === true,
+      actualizado: txt("actualizado_en"),
       version: txt("version"),
       combustible: txt("combustible"),
       transmision: txt("transmision"),
