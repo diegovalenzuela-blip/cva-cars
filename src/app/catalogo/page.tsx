@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CatalogoCliente from "./CatalogoCliente";
+import EnlacesMarcas from "@/components/EnlacesMarcas";
 import { getAutosPublicos } from "@/lib/autos";
 import { JsonLd, catalogoJson } from "@/lib/seo";
 
@@ -19,6 +20,7 @@ export default async function CatalogoPage() {
     <>
       <JsonLd datos={catalogoJson(autos)} />
       <CatalogoCliente autosInicial={autos} />
+      <EnlacesMarcas autos={autos} />
     </>
   );
 }
