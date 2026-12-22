@@ -11,6 +11,7 @@ import "@/components/cta-consigna.css";
 import CompartirAuto from "@/components/CompartirAuto";
 import PrecioOferta from "@/components/PrecioOferta";
 import { enOferta } from "@/lib/oferta";
+import { slugMarca } from "@/lib/ciudades";
 
 export const revalidate = 60;
 
@@ -73,7 +74,11 @@ export default async function Detalle({ params }: Props) {
   const { codigo } = await params;
   const auto = await getAutoPorCodigo(decodificar(codigo));
   if (!auto) notFound();
-  const parecidos = similares(auto, await getAutosPublicos(auto.catalogo));
+  const delCatalogo = await getAutosPublicos(auto.catalogo);
+  const parecidos = similares(auto, delCatalogo);
+  // Las páginas de marca son solo del catálogo general; con un único auto no hay "más" que ver.
+  const marcaSlug = slugMarca(auto.marca);
+  const deLaMarca = auto.catalogo === "general" ? delCatalogo.filter((a) => slugMarca(a.marca) === marcaSlug).length : 0;
 
   const titulo = auto.marca + " " + auto.modelo + (auto.version ? " " + auto.version : "");
   const datos: [string, string | null][] = [
@@ -198,9 +203,16 @@ export default async function Detalle({ params }: Props) {
               </Link>
             ))}
           </div>
-          <Link className="btn" href={auto.catalogo === "trabajo" ? "/vehiculos-de-trabajo" : "/catalogo"}>
-            Ver todos los {auto.catalogo === "trabajo" ? "vehículos de trabajo" : "autos"}
-          </Link>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <Link className="btn" href={auto.catalogo === "trabajo" ? "/vehiculos-de-trabajo" : "/catalogo"}>
+              Ver todos los {auto.catalogo === "trabajo" ? "vehículos de trabajo" : "autos"}
+            </Link>
+            {deLaMarca > 1 && (
+              <Link className="btn" href={"/catalogo/" + marcaSlug}>
+                Ver los {deLaMarca} {auto.marca.trim()} usados
+              </Link>
+            )}
+          </div>
         </section>
       )}
 
