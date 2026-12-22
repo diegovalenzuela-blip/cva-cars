@@ -84,6 +84,7 @@ export default function RootLayout({
         <Script id="ga4" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
+window['ga-disable-${GA_ID}']=location.pathname.indexOf('/admin')===0;
 gtag('js', new Date());
 gtag('config', '${GA_ID}');`}
         </Script>

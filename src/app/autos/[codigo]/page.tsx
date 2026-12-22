@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAutoPorCodigo, getAutosPublicos } from "@/lib/autos";
 import type { AutoPublico } from "@/lib/autos";
-import { wa } from "@/lib/datos";
+import { correo, wa } from "@/lib/datos";
 import { imgSrc, imgSrcSet } from "@/lib/img";
 import { JsonLd, autoJson, migasJson } from "@/lib/seo";
 import Galeria from "./Galeria";
@@ -98,6 +98,11 @@ export default async function Detalle({ params }: Props) {
 
   const consulta = wa("Hola, me interesa el " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")");
 
+  const porCorreo = correo(
+    "Consulta por el " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")",
+    "Hola, me interesa el " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")."
+  );
+
   // El financiamiento aplica solo a autos del 2014 en adelante.
   const conFinanciamiento = auto.anio >= 2014;
   const cotizar = wa("Hola, quiero cotizar el financiamiento del " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")");
@@ -125,6 +130,7 @@ export default async function Detalle({ params }: Props) {
           {/* El botón va junto al precio: es lo primero que se busca al decidir escribir. */}
           <div className="det-acciones">
             <a className="btn fill" href={consulta} target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+            <a className="btn" href={porCorreo}>Consultar por correo</a>
             <CompartirAuto variante="boton" codigo={auto.codigo} titulo={titulo + " " + auto.anio} />
           </div>
           <dl className="det-specs">
