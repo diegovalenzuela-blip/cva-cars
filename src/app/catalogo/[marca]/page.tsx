@@ -36,7 +36,7 @@ export default async function Page({ params }: Props) {
       <CatalogoCliente
         autosInicial={autos}
         titulo={`${marca} usados en Chillán`}
-        bajada={`${autos.length} ${marca} en venta en Chillán y Ñuble, con fotos reales y precio claro. Consulta por WhatsApp.`}
+        bajada={`${autos.length} ${marca} en venta. Fotos reales y precio claro.`}
       />
     </>
   );

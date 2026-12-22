@@ -29,11 +29,11 @@ export default async function Page({ params }: Props) {
   const autos = await getAutosPublicos("general");
   return (
     <>
-      <JsonLd datos={catalogoJson(autos, `Autos y camionetas usados para compradores de ${c.nombre}`)} />
+      <JsonLd datos={catalogoJson(autos, "Autos y camionetas usados en venta en Chillán")} />
       <CatalogoCliente
         autosInicial={autos}
-        titulo={`Autos usados para compradores de ${c.nombre}`}
-        bajada={`Estamos en Chillán, a ${c.tiempo} aprox. de ${c.nombre} (${c.region}). Mira nuestros autos y camionetas, escríbenos por WhatsApp y coordinamos tu visita. Financiamiento en autos 2014 en adelante y recibimos tu auto en parte de pago según el caso.`}
+        titulo="Catálogo de autos en Chillán"
+        bajada={`¿Vienes desde ${c.nombre}? Estamos en Chillán, a ${c.tiempo} aprox. Escríbenos por WhatsApp y coordinamos tu visita.`}
       />
     </>
   );
