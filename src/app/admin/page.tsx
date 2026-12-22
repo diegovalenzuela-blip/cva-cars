@@ -100,7 +100,7 @@ const VACIO = {
   combustible: "",
   transmision: "",
   color: "",
-  tipo: "Auto",
+  tipo: "",
   ubicacion: "Chillán",
   descripcion: "",
   estado: "disponible",
@@ -458,6 +458,8 @@ export default function Admin() {
     !form.modelo.trim() && "modelo",
     !(Number(form.anio) > 0) && "año",
     !(Number(form.precio) > 0) && "precio",
+    // En el catálogo general el tipo alimenta los filtros de la web; en trabajo da lo mismo.
+    form.catalogo !== "trabajo" && !form.tipo && "tipo",
   ].filter(Boolean) as string[];
 
   // La oferta necesita un precio anterior mayor que el precio actual.
@@ -638,6 +640,10 @@ export default function Admin() {
   async function cambiarPublicado(a: Auto) {
     if (!a.publicado && (!a.marca || !a.modelo || !(a.anio > 0) || !(a.precio > 0))) {
       avisar("Para publicar completa marca, modelo, año y precio. Ábrelo con Editar.", true);
+      return;
+    }
+    if (!a.publicado && a.catalogo !== "trabajo" && !a.tipo) {
+      avisar("Para publicar elige el tipo de vehículo. Ábrelo con Editar.", true);
       return;
     }
     const datos = a.publicado ? { publicado: false, en_exhibicion: false } : { publicado: true };
@@ -1232,7 +1238,7 @@ export default function Admin() {
               <label>
                 Tipo
                 <select value={form.tipo} onChange={campo("tipo")}>
-                  <option value="">Sin definir</option>
+                  <option value="">{form.catalogo === "trabajo" ? "Sin definir" : "Elige el tipo"}</option>
                   {TIPOS.map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
