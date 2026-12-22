@@ -1,0 +1,28 @@
+// Ciudades desde donde llegan compradores. El tiempo es aproximado, por carretera.
+export type Ciudad = { slug: string; nombre: string; region: string; tiempo: string };
+
+export const CIUDADES: Ciudad[] = [
+  { slug: "concepcion", nombre: "Concepción", region: "región del Biobío", tiempo: "1 h 30 min" },
+  { slug: "los-angeles", nombre: "Los Ángeles", region: "región del Biobío", tiempo: "1 h 15 min" },
+  { slug: "temuco", nombre: "Temuco", region: "región de La Araucanía", tiempo: "3 h" },
+  { slug: "talca", nombre: "Talca", region: "región del Maule", tiempo: "2 h" },
+  { slug: "san-carlos", nombre: "San Carlos", region: "región de Ñuble", tiempo: "30 min" },
+  { slug: "bulnes", nombre: "Bulnes", region: "región de Ñuble", tiempo: "20 min" },
+  { slug: "quillon", nombre: "Quillón", region: "región de Ñuble", tiempo: "40 min" },
+  { slug: "yungay", nombre: "Yungay", region: "región de Ñuble", tiempo: "45 min" },
+];
+
+export function ciudadPorSlug(slug: string) {
+  return CIUDADES.find((c) => c.slug === slug);
+}
+
+// "Toyota" -> "toyota", "Mercedes Benz" -> "mercedes-benz"
+export function slugMarca(marca: string) {
+  return marca
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}

@@ -1,3 +1,4 @@
+import { CIUDADES, slugMarca } from "@/lib/ciudades";
 import type { MetadataRoute } from "next";
 import { getAutosPublicos } from "@/lib/autos";
 
@@ -36,5 +37,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     images: a.fotos.slice(0, 1),
   }));
 
-  return [...fijas, ...fichas];
+  // Páginas por ciudad y por marca (solo marcas con autos a la venta).
+  const ciudades: MetadataRoute.Sitemap = CIUDADES.map((c) => ({
+    url: baseUrl + "/autos-usados/" + c.slug,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.6,
+  }));
+  const marcas = Array.from(new Set(autos.filter((a) => a.catalogo === "general").map((a) => slugMarca(a.marca))));
+  const porMarca: MetadataRoute.Sitemap = marcas.filter(Boolean).map((m) => ({
+    url: baseUrl + "/catalogo/" + m,
+    lastModified: new Date(),
+    changeFrequency: "daily",
+    priority: 0.7,
+  }));
+
+  return [...fijas, ...porMarca, ...ciudades, ...fichas];
 }
