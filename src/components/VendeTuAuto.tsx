@@ -57,7 +57,11 @@ export default function VendeTuAuto({ fotosFondo }: { fotosFondo: string[] }) {
           {/* La solicitud llega al CRM (Solicitudes de evaluación), igual que la de /consignacion. */}
           <div className="vta-form rvx" style={retraso(240)}>
             <h3>Pide la evaluación de tu auto</h3>
-            <FormularioEvaluacion compacto />
+            {/* El formulario queda cerrado para acortar la portada; se abre aquí mismo. */}
+            <details className="vta-abrir">
+              <summary className="btn fill">Evaluar mi auto</summary>
+              <FormularioEvaluacion compacto />
+            </details>
             <Link className="vta-link" href="/consignacion">Conoce cómo funciona la consignación →</Link>
           </div>
         </div>
