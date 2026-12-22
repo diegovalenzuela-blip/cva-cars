@@ -24,9 +24,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).marca;
   const { autos, marca } = await autosDeMarca(slug);
   if (!autos.length) return {};
+  const modelos = Array.from(new Set(autos.map((a) => a.modelo))).slice(0, 3).join(", ");
+  const desde = Math.min(...autos.map((a) => a.precio).filter((p) => p > 0));
+  const precio = Number.isFinite(desde) ? ` Desde $${desde.toLocaleString("es-CL")}.` : "";
+  const cantidad = autos.length === 1 ? "1 auto" : `${autos.length} autos`;
   return {
-    title: `${marca} usados en Chillán | Chillán Vende Autos`,
-    description: `${autos.length} ${marca} usados en venta en Chillán y Ñuble. Fotos reales, precio claro y financiamiento en autos 2014 en adelante. Consulta por WhatsApp.`,
+    title: `${marca} usados en Chillán (${autos.length}) | Chillán Vende Autos`,
+    description: `${cantidad} ${marca} usados en Chillán: ${modelos}.${precio} Fotos reales, precio claro y financiamiento en autos 2014 en adelante. Consulta por WhatsApp.`,
     alternates: { canonical: `/catalogo/${slug}` },
   };
 }
