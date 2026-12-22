@@ -7,7 +7,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   alternates: { canonical: "/nosotros" },
   title: "Quiénes somos | Chillán Vende Autos",
-  description: "Automotora de la región de Ñuble: venta y consignación de autos y camionetas.",
+  description: "Automotora de Chillán, región de Ñuble: venta de autos y camionetas usados, consignación, parte de pago y revisión técnica. Conoce cómo trabajamos.",
 };
 
 export default async function Page() {

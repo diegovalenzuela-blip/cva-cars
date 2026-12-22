@@ -25,7 +25,7 @@ const PIXEL_ID = "1658146112730849";
 
 const TITULO = "Autos y camionetas usados en Chillán | Chillán Vende Autos";
 const DESCRIPCION =
-  "Compra y venta de autos y camionetas usados en Chillán, región de Ñuble. Vehículos revisados, fotos reales y precio claro. Consignamos tu auto. Escríbenos por WhatsApp.";
+  "Autos y camionetas usados en Chillán y Ñuble: fotos reales, precio claro y mantenciones informadas. Compramos, vendemos, recibimos tu auto en parte de pago o en consignación, con financiamiento disponible. Escríbenos por WhatsApp.";
 
 export const metadata: Metadata = {
   title: TITULO,
@@ -37,6 +37,17 @@ export const metadata: Metadata = {
     "automotora Chillán",
     "consignación de autos Chillán",
     "autos en venta Chillán",
+    "autos usados Ñuble",
+    "camionetas usadas Ñuble",
+    "compra de autos usados Chillán",
+    "vender mi auto en Chillán",
+    "auto en parte de pago Chillán",
+    "consignar auto Chillán",
+    "vehículos de trabajo Chillán",
+    "revisión técnica Chillán",
+    "autos usados baratos Chillán",
+    "financiamiento autos usados Chillán",
+    "Chillán Vende Autos",
   ],
   metadataBase: new URL("https://www.chillanvendeautos.cl"),
   robots: { index: true, follow: true },
