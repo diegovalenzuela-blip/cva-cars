@@ -2,6 +2,7 @@ import "./guias.css";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { JsonLd, SITIO } from "@/lib/seo";
+import CompartirPagina from "@/components/CompartirPagina";
 
 export type PasoGuia = { i: string; t: string; q: string; d: string };
 
@@ -78,6 +79,13 @@ export default function GuiaPagina({ ruta, titulo, etiqueta, encabezado, intro, 
             ))}
           </div>
         </div>
+
+        <CompartirPagina
+          ruta={ruta}
+          titulo="¿Le sirve a alguien que conoces?"
+          detalle="Compártele esta guía."
+          texto={titulo + ":"}
+        />
       </div>
     </main>
   );

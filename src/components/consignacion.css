@@ -85,3 +85,21 @@
 .cs-faq details p { margin: 0; padding: 0 18px 18px; color: #e8dba5; max-width: 68ch; }
 .cs-faq-mas { margin-top: 18px; color: #c9bb88; }
 .cs-faq-mas a { color: var(--crema); }
+
+/* Confianza bajo los botones del encabezado */
+.cs-sellos { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+.cs-sellos li { padding: 6px 12px; border: 1px solid rgba(240, 230, 200, .35); border-radius: 99px; background: rgba(0, 0, 0, .55); font-size: .88rem; font-weight: 600; }
+.cs-sellos li::before { content: "✓ "; color: #ffd28a; }
+
+/* Comparación: por tu cuenta o con nosotros */
+.cs-compara { padding: 64px 0 0; }
+.cs-compara-in { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+.cs-col { padding: 24px; border-radius: 16px; border: 1px solid #3a2a18; background: var(--panel); }
+.cs-col h3 { margin: 0 0 12px; font: 700 1.3rem var(--f-titulo), sans-serif; text-transform: uppercase; }
+.cs-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.cs-col li { display: flex; gap: 10px; }
+.cs-col li::before { content: "✕"; flex: none; opacity: .6; }
+.cs-col.si { border: 2px solid var(--rojo); background: linear-gradient(160deg, rgba(200, 55, 45, .24), rgba(139, 90, 43, .18)); }
+.cs-col.si li::before { content: "✓"; color: #ffd28a; opacity: 1; font-weight: 700; }
+.cs-col .btn { margin-top: 20px; width: 100%; text-align: center; }
+@media (max-width: 760px) { .cs-compara-in { grid-template-columns: 1fr; } .cs-compara-in > :last-child { order: -1; } }

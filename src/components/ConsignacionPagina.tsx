@@ -9,6 +9,7 @@ import type { FotoFondo } from "@/lib/autos";
 import Aparece from "./Aparece";
 import FondoAutos from "./FondoAutos";
 import FormularioEvaluacion from "./FormularioEvaluacion";
+import CompartirPagina from "./CompartirPagina";
 
 // Tiempo entre fotos, en milisegundos (3000 = 3 segundos, 4000 = 4 segundos)
 const INTERVALO = 4000;
@@ -83,18 +84,56 @@ export default function ConsignacionPagina({ fotos }: { fotos: FotoFondo[] }) {
       <section className="csg-hero cs-hero">
         <FondoAutos fotos={fotos} intervalo={INTERVALO} />
         <div className="wrap">
-          <span className="csg-etiqueta">Consignación</span>
-          <h1><span className="pal2">Vende tu vehículo sin complicarte</span></h1>
+          <span className="csg-etiqueta">Consignación · Sin pago inicial</span>
+          <h1><span className="pal2">Nosotros vendemos tu auto por ti</span></h1>
           <span className="csg-linea" aria-hidden="true" />
           <p>
-            Nosotros nos encargamos de mostrarlo, promocionarlo y encontrar un comprador.
-            Tú mantienes la propiedad de tu vehículo hasta concretar la venta.
+            Sin publicar, sin contestar cientos de mensajes y sin recibir desconocidos en tu casa.
+            Lo mostramos, atendemos a los interesados y buscamos tu comprador.
           </p>
           <div className="acc">
-            <a className="btn fill" href="#formulario">Iniciar solicitud</a>
+            <a className="btn fill" href="#formulario">Quiero vender mi auto</a>
             <a className="btn" href={wa("Hola, quiero consultar por la consignación de mi auto.")}>
               Consultar por WhatsApp
             </a>
+          </div>
+          <ul className="cs-sellos">
+            <li>Fotos profesionales</li>
+            <li>Atendemos a los interesados</li>
+            <li>El auto sigue siendo tuyo</li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="cs-compara" aria-labelledby="compara-titulo">
+        <div className="wrap">
+          <Aparece><h2 id="compara-titulo">¿Solo o con nosotros?</h2></Aparece>
+          <div className="cs-compara-in">
+            <Aparece>
+              <div className="cs-col">
+                <h3>Por tu cuenta</h3>
+                <ul>
+                  <li>Sacas las fotos y armas los avisos</li>
+                  <li>Contestas mensajes a toda hora</li>
+                  <li>Coordinas visitas con desconocidos</li>
+                  <li>Negocias el precio tú solo</li>
+                  <li>Ves por tu cuenta la transferencia</li>
+                </ul>
+              </div>
+            </Aparece>
+            <Aparece retraso={120}>
+              <div className="cs-col si">
+                <h3>Con Chillán Vende Autos</h3>
+                <ul>
+                  <li>Hacemos las fotos y publicaciones</li>
+                  <li>Respondemos las consultas</li>
+                  <li>Coordinamos las visitas</li>
+                  <li>Negociamos con los interesados</li>
+                  <li>Coordinamos el cierre y la transferencia</li>
+                </ul>
+                <a className="btn fill" href="#formulario">Evaluar mi auto</a>
+              </div>
+            </Aparece>
           </div>
         </div>
       </section>
@@ -168,6 +207,12 @@ export default function ConsignacionPagina({ fotos }: { fotos: FotoFondo[] }) {
       </section>
 
       <div className="wrap">
+        <CompartirPagina
+          ruta="/consignacion"
+          titulo="¿Conoces a alguien que quiere vender su auto?"
+          detalle="Mándale esta página: le explicamos cómo lo vendemos por él."
+          texto="¿Quieres vender tu auto sin complicarte? En Chillán Vende Autos lo venden por ti:"
+        />
         <Aparece>
           <div className="csg-band">
             <h2>¿Prefieres ver cómo exhibimos los autos?</h2>
