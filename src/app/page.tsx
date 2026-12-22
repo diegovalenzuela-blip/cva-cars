@@ -4,6 +4,7 @@ import Portada from "@/components/Portada";
 import VideosDestacados from "@/components/VideosDestacados";
 import Vitrina from "@/components/Vitrina";
 import VendeTuAuto from "@/components/VendeTuAuto";
+import PreguntasFrecuentes from "@/components/PreguntasFrecuentes";
 import DondeEstamos from "@/components/DondeEstamos";
 import { getAutosExhibicion, getAutosPublicos } from "@/lib/autos";
 import type { FotoFondo } from "@/lib/autos";
@@ -88,6 +89,7 @@ export default async function Home() {
       <Vitrina autos={autos} cargando={false} />
       <VideosDestacados videos={videos} />
       <VendeTuAuto fotosFondo={fotosFondo} />
+      <PreguntasFrecuentes />
       <DondeEstamos banner={fotosFondo[2] ?? fotosFondo[0] ?? ""} />
       </main>
 
