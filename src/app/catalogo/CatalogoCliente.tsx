@@ -8,6 +8,7 @@ import PrecioOferta, { CintaOferta } from "@/components/PrecioOferta";
 import { enOferta } from "@/lib/oferta";
 import { useEffect, useMemo, useState } from "react";
 import { wa } from "@/lib/datos";
+import { waAuto } from "@/lib/wa-auto";
 import { imgSrc, imgSrcSet } from "@/lib/img";
 import { PRESUPUESTOS } from "@/lib/presupuestos";
 
@@ -356,7 +357,7 @@ export default function CatalogoCliente({
               <Link className="btn" href={"/autos/" + x.codigo}>Ver fotos y detalles</Link>
               <a
                 className="btn btn-wsp"
-                href={wa("Hola, me interesa el " + x.marca + " " + x.modelo + " " + x.anio + " (Ref " + x.codigo + ")")}
+                href={waAuto("Hola, me interesa el " + x.marca + " " + x.modelo + " " + x.anio + " (Ref " + x.codigo + ")", x.codigo)}
               >
                 Consultar por WhatsApp
               </a>

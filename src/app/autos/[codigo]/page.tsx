@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAutoPorCodigo, getAutosPublicos } from "@/lib/autos";
 import type { AutoPublico } from "@/lib/autos";
-import { correo, wa } from "@/lib/datos";
+import { correo } from "@/lib/datos";
+import { waAuto } from "@/lib/wa-auto";
 import { imgSrc, imgSrcSet } from "@/lib/img";
 import { JsonLd, autoJson, migasJson } from "@/lib/seo";
 import Galeria from "./Galeria";
@@ -101,7 +102,7 @@ export default async function Detalle({ params }: Props) {
     ] as [string, string | null][]
   ).filter((d): d is [string, string] => Boolean(d[1]));
 
-  const consulta = wa("Hola, me interesa el " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")");
+  const consulta = waAuto("Hola, me interesa el " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")", auto.codigo);
 
   const porCorreo = correo(
     "Consulta por el " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")",
@@ -110,7 +111,7 @@ export default async function Detalle({ params }: Props) {
 
   // El financiamiento aplica solo a autos del 2014 en adelante.
   const conFinanciamiento = auto.anio >= 2014;
-  const cotizar = wa("Hola, quiero cotizar el financiamiento del " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")");
+  const cotizar = waAuto("Hola, quiero cotizar el financiamiento del " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")", auto.codigo);
 
   const condiciones = [
     auto.acepta_parte_pago ? "Acepta vehículo en parte de pago" : null,

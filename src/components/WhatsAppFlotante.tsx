@@ -2,20 +2,22 @@
 
 import { usePathname } from "next/navigation";
 import { wa } from "@/lib/datos";
+import { waAuto } from "@/lib/wa-auto";
 
 export default function WhatsAppFlotante() {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
 
   const m = pathname.match(/^\/autos\/([^/]+)/);
+  const codigo = m ? decodeURIComponent(m[1]) : "";
   const texto = m
-    ? "Hola, me interesa el auto con Ref " + decodeURIComponent(m[1]) + ". ¿Sigue disponible?"
+    ? "Hola, me interesa el auto con Ref " + codigo + ". ¿Sigue disponible?"
     : "Hola, vi la página de Chillán Vende Autos y quiero consultar.";
 
   return (
     <a
       className={"wsp" + (m ? " en-ficha" : "")}
-      href={wa(texto)}
+      href={codigo ? waAuto(texto, codigo) : wa(texto)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribir por WhatsApp"

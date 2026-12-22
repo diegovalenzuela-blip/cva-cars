@@ -2,7 +2,7 @@
 
 import "./destacados.css";
 import Link from "next/link";
-import { wa } from "@/lib/datos";
+import { waAuto } from "@/lib/wa-auto";
 import { imgSrc, imgSrcSet } from "@/lib/img";
 import Aparece from "./Aparece";
 import CompartirAuto from "./CompartirAuto";
@@ -121,9 +121,10 @@ export default function Vitrina({
                   </Link>
                   <a
                     className="btn"
-                    href={wa(
+                    href={waAuto(
                       "Hola, me interesa el " + estrella.marca + " " + estrella.modelo + " " +
-                        estrella.anio + " (Ref " + estrella.codigo + ")"
+                        estrella.anio + " (Ref " + estrella.codigo + ")",
+                      estrella.codigo
                     )}
                   >
                     Consultar por WhatsApp
@@ -178,8 +179,9 @@ export default function Vitrina({
                     <div className="vit-acc">
                       <a
                         className="vit-wsp"
-                        href={wa(
-                          "Hola, me interesa el " + x.marca + " " + x.modelo + " " + x.anio + " (Ref " + x.codigo + ")"
+                        href={waAuto(
+                          "Hola, me interesa el " + x.marca + " " + x.modelo + " " + x.anio + " (Ref " + x.codigo + ")",
+                          x.codigo
                         )}
                         aria-label={"Consultar por WhatsApp por el " + x.marca + " " + x.modelo}
                       >
