@@ -45,7 +45,7 @@ export default function Vitrina({
     (a, b) => Number(!!b.destacado) - Number(!!a.destacado)
   );
   const estrella = ordenados[0];
-  const resto = ordenados.slice(1, 7);
+  const resto = ordenados.slice(1, 4);
 
   const fotoEstrella = estrella && estrella.fotos && estrella.fotos[0] ? estrella.fotos[0] : "";
   const datos = estrella
@@ -202,7 +202,7 @@ export default function Vitrina({
         {autos.length > 0 && (
           <div className="vit-mas">
             <Link className="btn fill" href="/catalogo">
-              Ver catálogo completo
+              Ver todos los autos
             </Link>
           </div>
         )}

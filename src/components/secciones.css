@@ -328,3 +328,14 @@
     width: 100%;
   }
 }
+
+/* Portada corta: pasos resumidos, formulario cerrado y contacto compacto. */
+.vta-visual { min-height: 320px; }
+.vta-pasos span { display: none; }
+.vta-pasos li { align-items: center; }
+.vta-form { align-content: center; }
+.vta-abrir summary { display: block; width: 100%; text-align: center; cursor: pointer; list-style: none; }
+.vta-abrir summary::-webkit-details-marker { display: none; }
+.vta-abrir[open] summary { margin-bottom: 14px; }
+.don-banner { min-height: 130px; padding: 24px 0; }
+.don-cuerpo { padding-top: 24px; padding-bottom: 40px; }

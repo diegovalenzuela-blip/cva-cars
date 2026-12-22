@@ -38,9 +38,6 @@ export default function DondeEstamos({ banner = "" }: { banner?: string }) {
       >
         <div className="wrap">
           <h2 className="rvx" style={retraso(0)}>Contacto</h2>
-          <p className="rvx" style={retraso(100)}>
-            Atendemos en {DIRECCION}. Escríbenos antes de venir y coordinamos tu visita.
-          </p>
         </div>
       </div>
 
@@ -54,7 +51,7 @@ export default function DondeEstamos({ banner = "" }: { banner?: string }) {
             </span>
             <div>
               <h3>Escríbenos por WhatsApp</h3>
-              <p>Consultas, visitas y evaluación de tu auto. Te respondemos por mensaje.</p>
+              <p>Escríbenos antes de venir y coordinamos tu visita.</p>
               <a className="btn fill don-btn" href={wa("Hola, vi la página de Chillán Vende Autos y quiero hacer una consulta.")}>
                 {telefono}
               </a>
@@ -80,20 +77,6 @@ export default function DondeEstamos({ banner = "" }: { banner?: string }) {
               <div>
                 <strong>Atención</strong>
                 <span>{HORARIO}</span>
-              </div>
-            </li>
-            <li>
-              <Icono>
-                {/* Auto visto de frente */}
-                <path d="M5 11l1.6-4.4A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.6L19 11" />
-                <rect x="3" y="11" width="18" height="6" rx="2" />
-                <path d="M6 17v2M18 17v2" />
-                <circle cx="7.5" cy="14" r="1" />
-                <circle cx="16.5" cy="14" r="1" />
-              </Icono>
-              <div>
-                <strong>Visitas</strong>
-                <span>Coordina tu visita por WhatsApp antes de venir.</span>
               </div>
             </li>
           </ul>
