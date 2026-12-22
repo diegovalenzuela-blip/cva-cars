@@ -34,10 +34,11 @@ import {
   type Oportunidad,
 } from "./tipos";
 
-type Vista = "hoy" | "solicitudes" | "oportunidades" | "consignaciones" | "autos" | "clientes" | "fotos";
+type Vista = "hoy" | "solicitudes" | "oportunidades" | "consignaciones" | "autos" | "fotos";
 type Modo = { tipo: "lista" } | { tipo: "nuevo" } | { tipo: "ficha"; id: string };
 
-const VISTAS: [Vista, string][] = [["hoy", "Seguimiento"], ["solicitudes", "Solicitudes"], ["oportunidades", "Oportunidades"], ["consignaciones", "Consignaciones"], ["autos", "Autos"], ["clientes", "Clientes"], ["fotos", "Fotos"]];
+// Pestañas principales. «Autos» agrupa los autos en venta y las consignaciones.
+const VISTAS: [Vista, string][] = [["hoy", "Hoy"], ["oportunidades", "Contactos"], ["autos", "Autos"], ["fotos", "Fotos"], ["solicitudes", "Solicitudes"]];
 
 export default function PanelCRM({
   automotoraId,
@@ -59,7 +60,7 @@ export default function PanelCRM({
   const [vista, setVista] = useState<Vista>("hoy");
   const [modo, setModo] = useState<Modo>({ tipo: "lista" });
   const [busqueda, setBusqueda] = useState("");
-  const [etapa, setEtapa] = useState<"abiertas" | Etapa>("abiertas");
+  const [etapa, setEtapa] = useState<"abiertas" | "clientes" | Etapa>("abiertas");
   const [ocupada, setOcupada] = useState<string | null>(null);
   const [base, setBase] = useState<BaseCRM | null>(null);
   const [estadoConsignacion, setEstadoConsignacion] = useState("vigentes");
@@ -128,7 +129,7 @@ export default function PanelCRM({
   );
 
   const opsFiltradas = oportunidades.filter((o) => {
-    const okEtapa = etapa === "abiertas" ? estaAbierta(o) : o.etapa === etapa;
+    const okEtapa = etapa === "abiertas" || etapa === "clientes" ? estaAbierta(o) : o.etapa === etapa;
     const okTexto = coincide(clientePorId.get(o.cliente_id)) || vehiculoDe(o).toLowerCase().includes(termino);
     return okEtapa && okTexto;
   });
@@ -300,9 +301,9 @@ export default function PanelCRM({
           avisar={avisar}
           abrirFicha={(id) => setModo({ tipo: "ficha", id })}
           cerrar={() => setModo({ tipo: "lista" })}
-          listo={async (id) => {
+          listo={async (id, seguir) => {
             await recargar();
-            setModo({ tipo: "ficha", id });
+            if (!seguir) setModo({ tipo: "ficha", id });
           }}
         />
       ) : ficha && automotoraId ? (
@@ -322,14 +323,18 @@ export default function PanelCRM({
       ) : (
         <>
           <div className="crm-cab">
-            <div>
-              <h2>Clientes y ventas</h2>
-              <p className="ap-ref">Registra cada consulta y define cuándo volver a contactarla.</p>
-            </div>
+            <h2>CRM</h2>
             <div className="ap-botones">
-              <button type="button" className="ap-b" onClick={exportar} disabled={!oportunidades.length}>Descargar Excel (CSV)</button>
               <button type="button" className="ap-b principal" onClick={() => setModo({ tipo: "nuevo" })} disabled={!automotoraId}>
-                + Nuevo contacto
+                + Contacto
+              </button>
+              <button
+                type="button"
+                className="ap-b principal"
+                disabled={!automotoraId || !base}
+                onClick={() => { setVista("consignaciones"); setNuevaConsignacion(true); }}
+              >
+                + Consignación
               </button>
             </div>
           </div>
@@ -342,12 +347,22 @@ export default function PanelCRM({
           </div>
 
           <div className="crm-vistas" role="group" aria-label="Vista del CRM">
-            {VISTAS.map(([v, t]) => (
-              <button key={v} type="button" className={"ap-b" + (vista === v ? " activo" : "")} aria-pressed={vista === v} onClick={() => { setSoloEstancados(false); setVista(v); }}>
-                {t}
-              </button>
-            ))}
+            {VISTAS.map(([v, t]) => {
+              const activa = vista === v || (v === "autos" && vista === "consignaciones");
+              return (
+                <button key={v} type="button" className={"ap-b" + (activa ? " activo" : "")} aria-pressed={activa} onClick={() => { setSoloEstancados(false); setVista(v); }}>
+                  {t}
+                </button>
+              );
+            })}
           </div>
+          {(vista === "autos" || vista === "consignaciones") && (
+            <div className="crm-vistas crm-sub-vistas" role="group" aria-label="Autos">
+              {([["autos", "En venta"], ["consignaciones", "Consignaciones"]] as [Vista, string][]).map(([v, t]) => (
+                <button key={v} type="button" className={"ap-b" + (vista === v ? " activo" : "")} aria-pressed={vista === v} onClick={() => setVista(v)}>{t}</button>
+              ))}
+            </div>
+          )}
 
           {cargando ? (
             <p className="ap-conteo">Cargando…</p>
@@ -373,9 +388,9 @@ export default function PanelCRM({
                 </>
               )}
               {oportunidades.length > 0 && (
-                <div className="crm-grupo crm-origen">
+                <details className="crm-grupo crm-origen">
+                  <summary>¿De dónde llegan los interesados?</summary>
                   <div className="crm-sub">
-                    <h3>¿De dónde llegan los interesados?</h3>
                     <label className="crm-filtro">
                       <span className="ap-oculto">Período</span>
                       <select value={periodoOrigen} onChange={(e) => setPeriodoOrigen(e.target.value)}>
@@ -398,7 +413,7 @@ export default function PanelCRM({
                     </table>
                   )}
                   <p className="ap-ref">Al anotar cada contacto elige cómo llegó (Instagram, Marketplace, página…). Así sabrás dónde conviene publicar más.</p>
-                </div>
+                </details>
               )}
             </>
           ) : vista === "solicitudes" && automotoraId ? (
@@ -503,32 +518,33 @@ export default function PanelCRM({
             )
           ) : (
             <>
-              <div className={"ap-barra crm-barra" + (vista === "clientes" ? " solo" : "")}>
+              <div className="ap-barra crm-barra">
                 <label className="ap-buscar">
                   <span className="ap-oculto">Buscar</span>
                   <input
                     type="search"
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
-                    placeholder={vista === "clientes" ? "Buscar por nombre, teléfono, correo o comuna…" : "Buscar por cliente o vehículo…"}
+                    placeholder="Buscar por nombre, teléfono o vehículo…"
                   />
                 </label>
-                {vista === "oportunidades" && (
+                {(
                   <label>
                     <span className="ap-oculto">Filtrar por etapa</span>
-                    <select value={etapa} onChange={(e) => setEtapa(e.target.value as "abiertas" | Etapa)}>
+                    <select value={etapa} onChange={(e) => setEtapa(e.target.value as "abiertas" | "clientes" | Etapa)}>
                       <option value="abiertas">Todas las abiertas</option>
                       {ETAPAS.map((x) => (
                         <option key={x.v} value={x.v}>
                           {x.t} ({oportunidades.filter((o) => o.etapa === x.v).length})
                         </option>
                       ))}
+                      <option value="clientes">Todos los clientes ({clientes.length})</option>
                     </select>
                   </label>
                 )}
               </div>
 
-              {vista === "oportunidades" ? (
+              {etapa !== "clientes" ? (
                 opsFiltradas.length === 0 ? (
                   <div className="ap-vacio"><p>No hay oportunidades con estos filtros.</p></div>
                 ) : (
@@ -550,6 +566,9 @@ export default function PanelCRM({
                   })}
                 </div>
               )}
+              <button type="button" className="ap-b crm-respaldo" onClick={exportar} disabled={!oportunidades.length}>
+                Descargar contactos (Excel/CSV)
+              </button>
             </>
           )}
         </>

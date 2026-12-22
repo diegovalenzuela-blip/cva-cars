@@ -133,3 +133,6 @@
 .crm-mensajes summary::-webkit-details-marker { display: none; }
 .crm-mensajes > div { display: grid; gap: 4px; margin-top: 6px; padding: 8px; background: #140d07; border: 1px solid #3a2a18; }
 .crm-mensajes > div a { padding: 6px 4px; color: var(--crema); }
+.crm-sub-vistas { margin-top: -6px; }
+.crm-sub-vistas .ap-b { font-size: .88rem; }
+details.crm-origen > summary { cursor: pointer; font: 700 1.1rem var(--f-titulo), sans-serif; margin-bottom: 10px; }
