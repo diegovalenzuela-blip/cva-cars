@@ -30,7 +30,16 @@ export const automotora = {
     { "@type": "City", name: "Chillán" },
     { "@type": "AdministrativeArea", name: "Región de Ñuble" },
   ],
+  description:
+    "Automotora de Chillán: autos y camionetas usados con fotos reales, precio claro y mantenciones informadas. Venta, consignación, parte de pago, financiamiento y revisión técnica.",
   priceRange: "$$",
+  knowsAbout: ["autos usados", "camionetas usadas", "consignación de autos", "parte de pago", "financiamiento", "revisión técnica"],
+  openingHoursSpecification: [
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday"], opens: "09:00", closes: "20:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Wednesday", "Thursday"], opens: "09:00", closes: "19:30" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Friday", opens: "09:00", closes: "18:30" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "09:00", closes: "15:00" },
+  ],
   sameAs: [INSTAGRAM, FACEBOOK, TIKTOK].map((u) => u.split("?")[0]),
 };
 

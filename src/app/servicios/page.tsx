@@ -59,7 +59,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   alternates: { canonical: "/servicios" },
   title: "Servicios | Chillán Vende Autos",
-  description: "Transferencias, lavado, fotos, videos y contenido automotriz en Chillán.",
+  description: "Servicios para tu auto en Chillán: transferencias, revisión técnica, lavado, fotos y videos profesionales para vender más rápido.",
 };
 
 function Texto({ s }: { s: Servicio }) {

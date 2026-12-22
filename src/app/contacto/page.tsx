@@ -7,7 +7,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   alternates: { canonical: "/contacto" },
   title: "Contacto en Chillán | Chillán Vende Autos",
-  description: "Escríbenos por WhatsApp o llámanos y coordinamos tu atención en Chillán.",
+  description: "Escríbenos por WhatsApp al +56 9 2232 8543 o llámanos: coordinamos tu visita para ver autos y camionetas usados en Chillán.",
 };
 
 export default async function Page() {

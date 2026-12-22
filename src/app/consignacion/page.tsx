@@ -7,7 +7,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   alternates: { canonical: "/consignacion" },
   title: "Consignación de autos en Chillán | Chillán Vende Autos",
-  description: "Deja tu auto en consignación: lo publicamos, lo mostramos y atendemos a los interesados.",
+  description: "Vende tu auto en Chillán sin complicarte: lo publicamos con fotos profesionales, lo mostramos y atendemos a los interesados por ti. Consígnalo por WhatsApp.",
 };
 
 export default async function Page() {
