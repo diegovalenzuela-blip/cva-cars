@@ -1,8 +1,6 @@
-import "../guias.css";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { wa } from "@/lib/datos";
-import { JsonLd, SITIO } from "@/lib/seo";
+import GuiaPagina from "../GuiaPagina";
 
 const RUTA = "/guias/que-revisar-antes-de-comprar-un-auto-usado";
 const TITULO = "Qué revisar antes de comprar un auto usado en Chillán";
@@ -33,71 +31,27 @@ const PREGUNTAS = [
 ];
 
 export default function Guia() {
-  const url = SITIO + RUTA;
   return (
-    <main>
-      <JsonLd
-        datos={{
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: TITULO,
-          mainEntityOfPage: url,
-          author: { "@type": "Organization", name: "Chillán Vende Autos", url: SITIO },
-          publisher: { "@type": "Organization", name: "Chillán Vende Autos", url: SITIO },
-        }}
-      />
-      <section className="guia-hero">
-        <div className="wrap">
-          <span className="guia-chip">Guía de compra</span>
-          <h1>
-            Qué revisar antes de comprar un <em>auto usado</em>
-          </h1>
-          <p>Revisa estos 7 puntos antes de pagar. Son simples y te evitan sorpresas.</p>
-          <div className="guia-meta">
-            <span>7 pasos</span>
-            <span>·</span>
-            <span>3 minutos de lectura</span>
-          </div>
-        </div>
-      </section>
-
-      <div className="guia-cuerpo">
-        <ol className="guia-pasos">
-          {PASOS.map((p, i) => (
-            <li key={p.t} className="guia-paso">
-              <span className="guia-num" aria-hidden="true">{i + 1}</span>
-              <div>
-                <h2><span aria-hidden="true">{p.i}</span> {p.t}</h2>
-                <p className="guia-q">{p.q}</p>
-                <p className="guia-d">{p.d}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <div className="guia-lista">
-          <h2>Preguntas que conviene hacer siempre</h2>
-          <ul>
-            {PREGUNTAS.map((q) => (
-              <li key={q}>{q}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="guia-cta">
-          <h2>¿Tienes dudas? Te ayudamos</h2>
-          <p>
-            En Chillán Vende Autos publicamos fotos reales, precio claro y mantenciones informadas en cada auto.
-            Escríbenos y te orientamos.
-          </p>
-          <a className="btn fill" href={wa("Hola, quiero ayuda para elegir un auto usado.")}>Consultar por WhatsApp</a>
-          <div className="guia-enlaces">
-            <Link href="/catalogo">Ver catálogo</Link>
-            <Link href="/financiamiento">Financiamiento</Link>
-            <Link href="/revision-tecnica">Revisión técnica</Link>
-          </div>
-        </div>
-      </div>
-    </main>
+    <GuiaPagina
+      ruta={RUTA}
+      titulo={TITULO}
+      etiqueta="Guía de compra"
+      encabezado={<>Qué revisar antes de comprar un <em>auto usado</em></>}
+      intro="Revisa estos 7 puntos antes de pagar. Son simples y te evitan sorpresas."
+      pasos={PASOS}
+      lista={{ titulo: "Preguntas que conviene hacer siempre", puntos: PREGUNTAS }}
+      cierre={{
+        titulo: "¿Tienes dudas? Te ayudamos",
+        texto:
+          "En Chillán Vende Autos publicamos fotos reales, precio claro y mantenciones informadas en cada auto. Escríbenos y te orientamos.",
+        boton: "Consultar por WhatsApp",
+        href: wa("Hola, quiero ayuda para elegir un auto usado."),
+      }}
+      enlaces={[
+        { href: "/catalogo", t: "Ver catálogo" },
+        { href: "/financiamiento", t: "Financiamiento" },
+        { href: "/guias/como-vender-tu-auto-usado", t: "Guía para vender" },
+      ]}
+    />
   );
 }
