@@ -180,7 +180,7 @@ export default function CatalogoCliente({
         </div>
       )}
 
-      {autos.length > 0 && tipos.length > 0 && (
+      {autos.length > 0 && tipos.length > 1 && (
         <div className="chips" role="group" aria-label="Tipo de vehículo">
           <button type="button" className={"chip" + (tipo === "" ? " on" : "")} aria-pressed={tipo === ""} onClick={() => setTipo("")}>
             Todos

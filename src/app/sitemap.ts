@@ -1,6 +1,7 @@
 import { CIUDADES, slugMarca } from "@/lib/ciudades";
 import type { MetadataRoute } from "next";
 import { getAutosPublicos } from "@/lib/autos";
+import { tiposEnVenta } from "@/lib/tipos-vehiculo";
 
 // Se regenera cada hora: así Google se entera de los autos nuevos y de los vendidos.
 export const revalidate = 3600;
@@ -54,5 +55,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...fijas, ...porMarca, ...ciudades, ...fichas];
+  const porTipo: MetadataRoute.Sitemap = tiposEnVenta(autos.filter((a) => a.catalogo === "general")).map((t) => ({
+    url: baseUrl + "/catalogo/" + t.slug,
+    lastModified: new Date(),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
+  return [...fijas, ...porTipo, ...porMarca, ...ciudades, ...fichas];
 }
