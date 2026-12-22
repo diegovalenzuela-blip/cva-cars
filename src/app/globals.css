@@ -1253,3 +1253,11 @@ input, select, textarea { font-size: 16px; }
 /* Tarjetas del catálogo: el código no se corta y WhatsApp queda como acción secundaria */
 .car .dat .ref { white-space: nowrap; }
 .car .btn-wsp { padding: 8px 10px; font-size: .85rem; border-color: rgba(200, 55, 45, .6); }
+
+/* ===== Invitación a compartir una página ===== */
+.cp { margin-top: 32px; padding: 28px 20px; text-align: center; border: 1px dashed var(--bronce); border-radius: 16px; }
+.cp h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 1.35rem; }
+.cp h2::after, .cp h2::before { display: none; }
+.cp p { max-width: 48ch; margin: 0 auto 16px; }
+.cp-botones { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.cp-aviso { display: block; margin-top: 10px; font-size: .9rem; overflow-wrap: anywhere; }
