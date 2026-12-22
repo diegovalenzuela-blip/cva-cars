@@ -20,12 +20,12 @@ const csp = [
   // Google Analytics 4: el script viene de googletagmanager.com y envía las visitas
   // a google-analytics.com, analytics.google.com y www.google.com (más doubleclick
   // si se activan las señales de Google). Lista de la guía de CSP de Google.
-  "script-src 'self' 'unsafe-inline' https://*.googletagmanager.com",
+  "script-src 'self' 'unsafe-inline' https://*.googletagmanager.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${origenSupabase} https://*.supabase.co https://*.google-analytics.com https://*.googletagmanager.com https://*.google.com https://*.g.doubleclick.net`,
+  `img-src 'self' data: blob: ${origenSupabase} https://*.supabase.co https://*.google-analytics.com https://*.googletagmanager.com https://*.google.com https://*.g.doubleclick.net https://www.facebook.com`,
   "media-src 'self'",
   "font-src 'self' data:",
-  `connect-src 'self' ${origenSupabase} https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google.com https://*.g.doubleclick.net`,
+  `connect-src 'self' ${origenSupabase} https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google.com https://*.g.doubleclick.net https://www.facebook.com https://connect.facebook.net`,
   "frame-src https://www.google.com https://*.google.com",
   "object-src 'none'",
   "base-uri 'self'",
