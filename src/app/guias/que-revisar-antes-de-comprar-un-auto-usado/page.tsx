@@ -15,34 +15,13 @@ export const metadata: Metadata = {
 };
 
 const PASOS = [
-  {
-    t: "1. Revisa los papeles",
-    d: "Pide el padrón y el permiso de circulación al día, y confirma que el nombre del dueño coincide con quien te vende. Verifica que el auto no tenga prendas, multas ni deudas pendientes. Un auto con papeles claros te evita problemas después de la compra.",
-  },
-  {
-    t: "2. Mira el kilometraje y la historia",
-    d: "Compara el kilometraje con el año del auto: lo normal son entre 10.000 y 20.000 km por año. Pregunta cuántos dueños ha tenido y por qué se vende. Mientras más claro sea su historial, mejor.",
-  },
-  {
-    t: "3. Pide las mantenciones",
-    d: "Un auto con mantenciones al día, idealmente con boletas o registros, suele estar mejor cuidado. Consulta cuándo fue el último cambio de aceite, de frenos y de correa de distribución.",
-  },
-  {
-    t: "4. Revisa la revisión técnica",
-    d: "Confirma que la revisión técnica y el seguro obligatorio estén vigentes. Si el auto está por vencer, pregunta quién se hará cargo de renovarla.",
-  },
-  {
-    t: "5. Inspecciona el auto con calma",
-    d: "Hazlo de día. Mira la carrocería buscando diferencias de pintura o golpes, revisa que los neumáticos se desgasten parejo, y fíjate si hay fugas bajo el motor. Por dentro, prueba luces, aire acondicionado, vidrios y todos los controles.",
-  },
-  {
-    t: "6. Haz una prueba de manejo",
-    d: "Maneja el auto en calle y, si puedes, en carretera. Atiende ruidos extraños, vibraciones, que el auto se desvíe al frenar y que los cambios entren suave. Si tienes un mecánico de confianza, pídele que lo revise.",
-  },
-  {
-    t: "7. Compara el precio",
-    d: "Busca autos parecidos (mismo modelo, año y kilometraje) y compara. Un precio muy bajo respecto al resto merece desconfianza. Si el precio es negociable, pregunta qué incluye.",
-  },
+  { i: "📄", t: "Papeles al día", q: "Pide el padrón y el permiso de circulación.", d: "El nombre del dueño debe ser el de quien vende. Confirma que no tenga prendas, multas ni deudas." },
+  { i: "🛣️", t: "Kilometraje y dueños", q: "Compara los km con el año del auto.", d: "Lo normal son 10.000 a 20.000 km por año. Pregunta cuántos dueños tuvo y por qué se vende." },
+  { i: "🔧", t: "Mantenciones", q: "Pide boletas o registros de mantención.", d: "Un auto bien cuidado tiene el aceite, los frenos y la correa de distribución al día." },
+  { i: "✅", t: "Revisión técnica", q: "Revisa que la revisión técnica y el seguro estén vigentes.", d: "Si están por vencer, pregunta quién se encarga de renovarlos." },
+  { i: "🔍", t: "Inspección del auto", q: "Míralo de día y con calma.", d: "Busca golpes o diferencias de pintura, desgaste parejo en los neumáticos y fugas bajo el motor. Prueba luces, aire y vidrios." },
+  { i: "🚗", t: "Prueba de manejo", q: "Maneja en calle y, si puedes, en carretera.", d: "Atiende ruidos raros, vibraciones y que los cambios entren suave. Si puedes, llévalo a un mecánico de confianza." },
+  { i: "💲", t: "Precio justo", q: "Compara con autos del mismo modelo, año y km.", d: "Un precio muy por debajo del resto merece desconfianza." },
 ];
 
 const PREGUNTAS = [
@@ -73,7 +52,7 @@ export default function Guia() {
           <h1>
             Qué revisar antes de comprar un <em>auto usado</em>
           </h1>
-          <p>Siete pasos simples para comprar con tranquilidad en Chillán y Ñuble, sea donde sea que compres.</p>
+          <p>Revisa estos 7 puntos antes de pagar. Son simples y te evitan sorpresas.</p>
           <div className="guia-meta">
             <span>7 pasos</span>
             <span>·</span>
@@ -88,8 +67,9 @@ export default function Guia() {
             <li key={p.t} className="guia-paso">
               <span className="guia-num" aria-hidden="true">{i + 1}</span>
               <div>
-                <h2>{p.t.replace(/^\d+\.\s*/, "")}</h2>
-                <p>{p.d}</p>
+                <h2><span aria-hidden="true">{p.i}</span> {p.t}</h2>
+                <p className="guia-q">{p.q}</p>
+                <p className="guia-d">{p.d}</p>
               </div>
             </li>
           ))}
