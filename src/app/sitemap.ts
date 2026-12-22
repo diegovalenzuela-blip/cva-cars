@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/ofertas",
     "/vehiculos-de-trabajo",
     "/revision-tecnica",
+    "/financiamiento",
     "/nosotros",
     "/contacto",
     "/consignacion",

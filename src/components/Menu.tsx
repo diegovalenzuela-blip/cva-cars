@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/consignacion", t: "Consignación" },
   { href: "/servicios", t: "Servicios" },
   { href: "/revision-tecnica", t: "Revisión técnica" },
+  { href: "/financiamiento", t: "Financiamiento" },
   { href: "/nosotros", t: "Quiénes somos" },
   { href: "/contacto", t: "Contacto" },
 ];
