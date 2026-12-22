@@ -25,7 +25,7 @@ const PIXEL_ID = "1658146112730849";
 
 const TITULO = "Autos y camionetas usados en Chillán | Chillán Vende Autos";
 const DESCRIPCION =
-  "Autos y camionetas usados en Chillán y Ñuble: fotos reales, precio claro y mantenciones informadas. Compramos, vendemos, recibimos tu auto en parte de pago o en consignación, con financiamiento disponible. Escríbenos por WhatsApp.";
+  "Autos y camionetas usados en Chillán y Ñuble: fotos reales, precio claro y mantenciones informadas. Compramos, vendemos, recibimos tu auto en parte de pago o en consignación, con financiamiento en autos 2014 en adelante. Escríbenos por WhatsApp.";
 
 export const metadata: Metadata = {
   title: TITULO,

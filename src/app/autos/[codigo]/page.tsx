@@ -91,6 +91,10 @@ export default async function Detalle({ params }: Props) {
 
   const consulta = wa("Hola, me interesa el " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")");
 
+  // El financiamiento aplica solo a autos del 2014 en adelante.
+  const conFinanciamiento = auto.anio >= 2014;
+  const cotizar = wa("Hola, quiero cotizar el financiamiento del " + titulo + " " + auto.anio + " (Ref " + auto.codigo + ")");
+
   const condiciones = [
     auto.acepta_parte_pago ? "Acepta vehículo en parte de pago" : null,
     auto.precio_negociable ? "Precio negociable" : null,
@@ -144,12 +148,17 @@ export default async function Detalle({ params }: Props) {
             </>
           )}
           <p style={{ marginTop: 16, fontSize: "0.95rem", opacity: 0.85 }}>
-            {titulo} en venta en Chillán, región de Ñuble. Financiamiento disponible y recibimos tu auto en parte de pago.
-            Coordina tu visita por WhatsApp.
+            {titulo} en venta en Chillán, región de Ñuble. {conFinanciamiento ? "Financiamiento disponible. " : ""}
+            {auto.acepta_parte_pago ? "Recibimos tu auto en parte de pago. " : ""}Coordina tu visita por WhatsApp.
           </p>
           <a className="btn fill" style={{ marginTop: 16 }} href={consulta} target="_blank" rel="noopener noreferrer">
             Consultar por WhatsApp
           </a>
+          {conFinanciamiento && (
+            <a className="btn" style={{ marginTop: 16, marginLeft: 10 }} href={cotizar} target="_blank" rel="noopener noreferrer">
+              Cotizar financiamiento
+            </a>
+          )}
         </div>
       </div>
 

@@ -5,7 +5,7 @@ import { JsonLd } from "@/lib/seo";
 const PREGUNTAS = [
   {
     p: "¿Tienen financiamiento disponible?",
-    r: "Sí, tenemos financiamiento disponible para autos y camionetas usados. Escríbenos por WhatsApp con el auto que te interesa y te explicamos las opciones.",
+    r: "Sí, tenemos financiamiento disponible para autos y camionetas usados del año 2014 en adelante. Escríbenos por WhatsApp con el auto que te interesa y te explicamos las opciones.",
   },
   {
     p: "¿Reciben mi auto en parte de pago?",

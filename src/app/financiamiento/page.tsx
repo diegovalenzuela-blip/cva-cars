@@ -27,7 +27,7 @@ export default function Financiamiento() {
           <span className="fin-chip">Financiamiento disponible</span>
           <h1>Estrena tu auto <em>sin esperar</em></h1>
           <p>
-            Autos y camionetas usados en Chillán con financiamiento. También recibimos tu auto en parte de pago.
+            Autos y camionetas usados del año 2014 en adelante, con financiamiento. También recibimos tu auto en parte de pago.
             Cotiza sin compromiso por WhatsApp.
           </p>
           <div className="fin-botones">
