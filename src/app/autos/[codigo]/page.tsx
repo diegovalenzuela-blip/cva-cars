@@ -5,7 +5,7 @@ import { getAutoPorCodigo, getAutosPublicos } from "@/lib/autos";
 import type { AutoPublico } from "@/lib/autos";
 import { wa } from "@/lib/datos";
 import { imgSrc, imgSrcSet } from "@/lib/img";
-import { JsonLd, autoJson } from "@/lib/seo";
+import { JsonLd, autoJson, migasJson } from "@/lib/seo";
 import Galeria from "./Galeria";
 import "@/components/cta-consigna.css";
 import CompartirAuto from "@/components/CompartirAuto";
@@ -99,6 +99,7 @@ export default async function Detalle({ params }: Props) {
   return (
     <main className="det">
       <JsonLd datos={autoJson(auto)} />
+      <JsonLd datos={migasJson(auto, titulo)} />
       <Link href={auto.catalogo === "trabajo" ? "/vehiculos-de-trabajo" : "/catalogo"} className="det-volver">
         ← Volver a {auto.catalogo === "trabajo" ? "vehículos de trabajo" : "catálogo"}
       </Link>
@@ -142,6 +143,10 @@ export default async function Detalle({ params }: Props) {
               <p style={{ whiteSpace: "pre-line" }}>{auto.descripcion}</p>
             </>
           )}
+          <p style={{ marginTop: 16, fontSize: "0.95rem", opacity: 0.85 }}>
+            {titulo} en venta en Chillán, región de Ñuble. Financiamiento disponible y recibimos tu auto en parte de pago.
+            Coordina tu visita por WhatsApp.
+          </p>
           <a className="btn fill" style={{ marginTop: 16 }} href={consulta} target="_blank" rel="noopener noreferrer">
             Consultar por WhatsApp
           </a>

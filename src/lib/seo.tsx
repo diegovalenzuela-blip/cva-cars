@@ -99,6 +99,24 @@ export function catalogoJson(autos: AutoPublico[], nombre = "Autos y camionetas 
 
 // Inserta el JSON en la página. "<" se escapa para que ningún texto de la base
 // de datos pueda cerrar la etiqueta <script>.
+export function migasJson(a: { codigo: string; catalogo?: string | null }, nombre: string) {
+  const trabajo = a.catalogo === "trabajo";
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: SITIO },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: trabajo ? "Vehículos de trabajo" : "Catálogo",
+        item: SITIO + (trabajo ? "/vehiculos-de-trabajo" : "/catalogo"),
+      },
+      { "@type": "ListItem", position: 3, name: nombre, item: urlAuto(a.codigo) },
+    ],
+  };
+}
+
 export function JsonLd({ datos }: { datos: object }) {
   return (
     <script
