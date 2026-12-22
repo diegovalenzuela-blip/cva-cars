@@ -19,8 +19,7 @@ function Icono({ children }: { children: ReactNode }) {
   );
 }
 
-// Sin dirección física: la sección invita a escribir y coordinar dónde ver el auto,
-// en vez de mostrar un mapa de toda la ciudad que no ayuda a llegar a ningún lado.
+// Sin mapa todavía: la sección muestra la dirección e invita a escribir antes de venir.
 export default function DondeEstamos({ banner = "" }: { banner?: string }) {
   const { ref, visto } = useReveal<HTMLElement>();
 
@@ -40,7 +39,7 @@ export default function DondeEstamos({ banner = "" }: { banner?: string }) {
         <div className="wrap">
           <h2 className="rvx" style={retraso(0)}>Contacto</h2>
           <p className="rvx" style={retraso(100)}>
-            Atendemos en {DIRECCION}. Escríbenos y coordinamos dónde mostrarte el auto.
+            Atendemos en {DIRECCION}. Escríbenos antes de venir y coordinamos tu visita.
           </p>
         </div>
       </div>
@@ -69,7 +68,7 @@ export default function DondeEstamos({ banner = "" }: { banner?: string }) {
                 <circle cx="12" cy="10" r="3" />
               </Icono>
               <div>
-                <strong>Zona</strong>
+                <strong>Dirección</strong>
                 <span>{DIRECCION}</span>
               </div>
             </li>
@@ -94,7 +93,7 @@ export default function DondeEstamos({ banner = "" }: { banner?: string }) {
               </Icono>
               <div>
                 <strong>Visitas</strong>
-                <span>Te mostramos el auto en el lugar que acordemos.</span>
+                <span>Coordina tu visita por WhatsApp antes de venir.</span>
               </div>
             </li>
           </ul>

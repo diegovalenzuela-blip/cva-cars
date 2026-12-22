@@ -1,4 +1,4 @@
-import { FACEBOOK, INSTAGRAM, TEL, TIKTOK } from "@/lib/datos";
+import { CALLE, FACEBOOK, INSTAGRAM, TEL, TIKTOK } from "@/lib/datos";
 import type { AutoDetalle, AutoPublico } from "@/lib/autos";
 
 // Datos para que Google entienda la página (datos estructurados de schema.org).
@@ -8,9 +8,9 @@ import type { AutoDetalle, AutoPublico } from "@/lib/autos";
 export const SITIO = "https://www.chillanvendeautos.cl";
 export const NOMBRE = "Chillán Vende Autos";
 
-// Sin dirección exacta todavía: solo ciudad y región (no se publican datos a medias).
 const direccion = {
   "@type": "PostalAddress",
+  streetAddress: CALLE,
   addressLocality: "Chillán",
   addressRegion: "Ñuble",
   addressCountry: "CL",
