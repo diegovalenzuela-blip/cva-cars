@@ -4,6 +4,8 @@
 .marcas-enlaces ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .marcas-enlaces a { display: inline-block; padding: 8px 14px; border: 1px solid rgba(139, 90, 43, .5); border-radius: 999px; color: var(--crema); text-decoration: none; font-size: .9rem; }
 @media (hover: hover) and (pointer: fine) { .marcas-enlaces a:hover { border-color: var(--rojo); } }
+.marcas-enlaces .marcas-tipos { margin-bottom: 8px; }
+.marcas-enlaces .marcas-tipos a { border-color: var(--rojo); }
 .marcas-enlaces details { margin-top: 12px; }
 .marcas-enlaces summary { cursor: pointer; width: fit-content; padding: 6px 0; color: var(--crema); text-decoration: underline; text-underline-offset: 3px; font-size: .9rem; }
 .marcas-enlaces details ul { margin-top: 10px; }
