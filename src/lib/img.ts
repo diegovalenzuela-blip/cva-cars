@@ -11,7 +11,13 @@ function origen(): string {
   }
 }
 
+// Apagado: el plan gratis de Vercel agotó su cupo de optimización y respondía 402,
+// así que las fotos nuevas no se veían. Se sirve la foto tal como está en Supabase
+// (ya se sube reducida y en WebP desde el panel).
+const OPTIMIZAR: boolean = false;
+
 function sePuedeOptimizar(url: string): boolean {
+  if (!OPTIMIZAR) return false;
   const o = origen();
   return !!o && url.startsWith(o + "/");
 }
